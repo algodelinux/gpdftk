@@ -49,6 +49,30 @@ class CommandTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pdf.merge_command(["uno.pdf"], " ")
 
+    def test_shuffle_interleaves_exactly_two_inputs(self) -> None:
+        self.assertEqual(
+            pdf.shuffle_command(
+                ["/tmp/impares.pdf", "/tmp/pares con espacios.pdf"],
+                "completo.pdf",
+            ),
+            [
+                "A=/tmp/impares.pdf",
+                "B=/tmp/pares con espacios.pdf",
+                "shuffle",
+                "A",
+                "B",
+                "output",
+                "completo.pdf",
+            ],
+        )
+
+    def test_shuffle_requires_two_sources_and_destination(self) -> None:
+        for sources in ([], ["uno.pdf"], ["uno.pdf", "dos.pdf", "tres.pdf"]):
+            with self.subTest(sources=sources), self.assertRaises(ValueError):
+                pdf.shuffle_command(sources, "salida.pdf")
+        with self.assertRaises(ValueError):
+            pdf.shuffle_command(["uno.pdf", "dos.pdf"], " ")
+
     def test_split_uses_numbered_pages_in_selected_directory(self) -> None:
         self.assertEqual(
             pdf.split_command("origen.pdf", "/tmp/paginas"),
@@ -327,6 +351,7 @@ class ResourceTests(unittest.TestCase):
             "imagenes/mail.png",
             "imagenes/manual.png",
             "imagenes/metadata.png",
+            "imagenes/shuffle.png",
             "imagenes/unlock.png",
             "imagenes/view_orientation.png",
             "imagenes/view_right.png",
@@ -345,7 +370,7 @@ class ResourceTests(unittest.TestCase):
             "icons/256x256/gpdftk.png": 256,
         }
         sources = list((root / "icons" / "operations").glob("*.svg"))
-        self.assertEqual(len(sources), 17)
+        self.assertEqual(len(sources), 18)
         self.assertTrue((root / "icons" / "gpdftk.svg").is_file())
         for source in sources:
             expected[f"imagenes/{source.stem}.png"] = 32

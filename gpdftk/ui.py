@@ -503,6 +503,25 @@ class MergeDialog(PdfDialog):
         return pdf.merge_command(self.files, destination)
 
 
+class ShuffleDialog(MergeDialog):
+    dialog_title = "Intercalar páginas de dos archivos PDF"
+    source_title = "Seleccione los dos archivos PDF que desea intercalar"
+    source_label = "Archivos PDF (2)"
+    destination_suffix = "_intercalado.pdf"
+    empty_source_message = "Debe seleccionar exactamente dos archivos PDF para intercalar."
+    action_text = "Intercalar"
+    action_icon = "shuffle.png"
+
+    def validate(self) -> tuple[str, str] | None:
+        if len(self.files) != 2:
+            messagebox.showinfo("gpdftk", self.empty_source_message, parent=self)
+            return None
+        return super().validate()
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        return pdf.shuffle_command(self.files, destination)
+
+
 class SplitDialog(PdfDialog):
     dialog_title = "Separar las páginas de un PDF en archivos independientes"
     source_title = "Seleccione el archivo PDF que desea separar en páginas independientes"
@@ -1123,9 +1142,14 @@ class MainWindow(tk.Tk):
             ("Desencriptar\narchivo PDF", "unlock.png", DecryptDialog),
             ("Añadir marca\nde agua", "mail.png", WatermarkDialog),
             ("Orientación\nde páginas", "view_orientation.png", RotateDialog),
+            ("Metadatos", "metadata.png", MetadataDialog),
+            ("Intercalar\npáginas", "shuffle.png", ShuffleDialog),
         )
         for index, (label, icon, dialog_class) in enumerate(buttons):
-            row, column = divmod(index, 4)
+            if index < 12:
+                row, column = divmod(index, 4)
+            else:
+                row, column = 3, index - 11
             tk.Button(
                 operations,
                 text=label,
@@ -1136,7 +1160,7 @@ class MainWindow(tk.Tk):
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
-        bottom.columnconfigure(5, weight=1)
+        bottom.columnconfigure(4, weight=1)
         tk.Button(
             bottom,
             text="Acerca de",
@@ -1148,22 +1172,13 @@ class MainWindow(tk.Tk):
         ).grid(row=0, column=1, padx=5)
         tk.Button(
             bottom,
-            text="Metadatos",
-            image=self.images.load("metadata.png"),
-            compound="left",
-            command=lambda: self.open_dialog(MetadataDialog),
-            padx=12,
-            pady=6,
-        ).grid(row=0, column=2, padx=5)
-        tk.Button(
-            bottom,
             text="Manual",
             image=self.images.load("manual.png"),
             compound="left",
             command=lambda: self.open_dialog(ManualDialog),
             padx=12,
             pady=6,
-        ).grid(row=0, column=3, padx=5)
+        ).grid(row=0, column=2, padx=5)
         tk.Button(
             bottom,
             text="Salir",
@@ -1172,7 +1187,7 @@ class MainWindow(tk.Tk):
             command=self.destroy,
             padx=12,
             pady=6,
-        ).grid(row=0, column=4, padx=5)
+        ).grid(row=0, column=3, padx=5)
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
         self.bind("<Alt-m>", lambda event: self.open_dialog(ManualDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())

@@ -57,6 +57,7 @@ La ventana principal incluye:
 - Añadir marcas de agua.
 - Cambiar la orientación de páginas.
 - Editar título, autor, asunto y palabras clave de los metadatos.
+- Intercalar las páginas de dos PDF, por ejemplo impares y pares.
 
 Pulse **Manual** o use **Alt+M** para consultar la guía dentro de la aplicación, sin necesidad de conexión.
 
@@ -95,7 +96,7 @@ Los artefactos se generan sin firma. El firmado y la subida se realizan después
 python3 -m unittest discover -s tests -v
 ```
 
-Las 38 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk.
+Las 40 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk.
 
 ## Estructura
 

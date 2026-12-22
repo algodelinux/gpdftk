@@ -116,6 +116,22 @@ def merge_command(sources: Sequence[str], destination: str) -> list[str]:
     return [*files, "cat", "output", destination]
 
 
+def shuffle_command(sources: Sequence[str], destination: str) -> list[str]:
+    files = [str(source).strip() for source in sources if str(source).strip()]
+    if len(files) != 2:
+        raise ValueError("Debe seleccionar exactamente dos archivos PDF para intercalar.")
+    destination = _required(destination, "Debe seleccionar el archivo PDF de destino.")
+    return [
+        f"A={files[0]}",
+        f"B={files[1]}",
+        "shuffle",
+        "A",
+        "B",
+        "output",
+        destination,
+    ]
+
+
 def split_command(source: str, directory: str) -> list[str]:
     source = _required(source, "Debe seleccionar el archivo PDF que desea separar.")
     directory = _required(directory, "Debe seleccionar el directorio de destino.")

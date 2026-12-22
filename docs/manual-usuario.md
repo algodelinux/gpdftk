@@ -59,7 +59,7 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Acerca de**, **Metadatos**, **Manual** y **Salir**.
+La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas. **Metadatos** e **Intercalar páginas** ocupan una última fila centrada. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
 
 Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
@@ -226,6 +226,24 @@ Permite consultar y modificar el título, el autor, el asunto y las palabras cla
 - El selector de origen es de solo lectura para garantizar que los campos corresponden al documento seleccionado.
 - Los valores se escriben en una sola línea; no se admiten saltos de línea.
 - Si PDFtk no puede leer el documento, se muestra el error y no se modifica el original.
+
+### 5.14. Intercalar páginas (shuffle)
+
+Alterna las páginas de dos documentos. Es útil para reunir en un solo documento las páginas impares y las pares obtenidas al escanear por separado las dos caras.
+
+1. Pulse **Intercalar páginas**.
+2. Seleccione exactamente dos PDF. El primero será A y el segundo B; para un escaneado habitual, seleccione primero las impares y después las pares.
+3. Revise el destino y pulse **Intercalar**.
+
+El orden resultante es A1, B1, A2, B2, y así sucesivamente. Si un documento tiene más páginas, las sobrantes se añaden al final.
+
+- Destino predeterminado: `primer_archivo_intercalado.pdf`.
+- Si las páginas pares se escanearon en orden inverso, invierta antes ese PDF con **Extraer páginas de un PDF** y la opción de orden inverso.
+- La operación equivalente en terminal es:
+
+```bash
+pdftk A=impares.pdf B=pares.pdf shuffle A B output completo.pdf
+```
 
 ## 6. Acerca de
 
