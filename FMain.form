@@ -1,0 +1,84 @@
+# Gambas Form File 2.0
+
+{ Form Form
+  MoveScaled(31.3636,22.6364,75,35)
+  Text = ("gpdftk - Gui para pdf toolkit")
+  Icon = Picture["imagenes/gpdftk.xpm"]
+  Border = Window.Fixed
+  { hpnBotones HPanel
+    MoveScaled(1,1,72,27)
+    Spacing = 5
+    Padding = 5
+    { btnComprimir Button
+      MoveScaled(0,0,17,8)
+      Text = ("Comprimir\narchivo PDF")
+      Picture = Picture["imagenes/ark.png"]
+    }
+    { btnDescomprimir Button
+      MoveScaled(18,0,17,8)
+      Text = ("Descomprimir\nArchivo PDF")
+      Picture = Picture["imagenes/ark_extract.png"]
+    }
+    { btnPermisos Button
+      MoveScaled(36,0,17,8)
+      Text = ("Ajustar\nPermisos")
+      Picture = Picture["imagenes/view_right.png"]
+    }
+    { btnReparar Button
+      MoveScaled(54,0,17,8)
+      Text = ("Reparar\nArchivo PDF")
+      Picture = Picture["imagenes/edit_add.png"]
+    }
+    { btnDividir Button
+      MoveScaled(0,9,17,8)
+      Text = ("Dividir\nArchivo PDF")
+      Picture = Picture["imagenes/editcut.png"]
+    }
+    { btnUnir Button
+      MoveScaled(18,9,17,8)
+      Text = ("Unir\nArchivos PDF")
+      Picture = Picture["imagenes/kwikdisk.png"]
+    }
+    { btnExtraer Button
+      MoveScaled(36,9,17,8)
+      Text = ("Extraer p\xC3\xA1g\nde un PDF")
+      Picture = Picture["imagenes/editpaste.png"]
+    }
+    { btnBorrar Button
+      MoveScaled(54,9,17,8)
+      Text = ("Borrar p\xC3\xA1ginas\nde un PDF")
+      Picture = Picture["imagenes/eraser.png"]
+    }
+    { btnEncriptar Button
+      MoveScaled(0,18,17,8)
+      Text = ("Encriptar\nArchivo PDF")
+      Picture = Picture["imagenes/file_locked.png"]
+    }
+    { btnDesencriptar Button
+      MoveScaled(18,18,17,8)
+      Text = ("Desencriptar\nArchivo PDF")
+      Picture = Picture["imagenes/unlock.png"]
+    }
+    { btnMarcaAgua Button
+      MoveScaled(36,18,17,8)
+      Text = ("A\xC3\xB1adir Marca\nde Agua")
+      Picture = Picture["imagenes/mail.png"]
+    }
+    { btnRotar Button
+      MoveScaled(54,18,17,8)
+      Text = ("Orientaci\xC3\xB3n\nde p\xC3\xA1ginas")
+      Picture = Picture["imagenes/view_orientation.png"]
+    }
+  }
+  { btnAcerca Button
+    MoveScaled(1,29,17,5)
+    Text = ("&Acerca de")
+    Picture = Picture["imagenes/acercade.png"]
+  }
+  { btnSalir Button
+    MoveScaled(55,29,17,5)
+    Mouse = Mouse.Pointing
+    Text = ("&Salir")
+    Picture = Picture["imagenes/Exit.png"]
+  }
+}

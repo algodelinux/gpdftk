@@ -1,0 +1,91 @@
+' Gambas class file
+
+PUBLIC SUB btnSalir_Click()
+
+ME.Close  
+
+END
+
+PUBLIC SUB btnComprimir_Click()
+FComprimir.Center
+FComprimir.ShowModal
+
+END
+
+
+PUBLIC SUB btnPermisos_Click()
+FPermisos.Center
+FPermisos.ShowModal
+END
+
+PUBLIC SUB btnDividir_Click()
+FSeparar.Center
+FSeparar.ShowModal
+
+END
+
+PUBLIC SUB btnDescomprimir_Click()
+FDescomprimir.Center
+FDescomprimir.ShowModal  
+
+END
+
+PUBLIC SUB btnReparar_Click()
+FReparar.Center
+FReparar.ShowModal  
+
+END
+
+PUBLIC SUB btnUnir_Click()
+FUnir.Center
+FUnir.ShowModal  
+
+END
+
+PUBLIC SUB btnExtraer_Click()
+FExtraer.Center
+FExtraer.ShowModal  
+
+END
+
+PUBLIC SUB btnRotar_Click()
+FRotar.Center
+FRotar.ShowModal  
+
+END
+
+PUBLIC SUB btnBorrar_Click()
+FBorrar.Center
+FBorrar.ShowModal  
+
+END
+
+PUBLIC SUB btnEncriptar_Click()
+FEncriptar.Center
+FEncriptar.ShowModal  
+
+END
+
+PUBLIC SUB btnDesencriptar_Click()
+FDesencriptar.Center
+FDesencriptar.ShowModal  
+
+END
+
+PUBLIC SUB btnMarcaAgua_Click()
+FMarcaAgua.Center
+FMarcaAgua.ShowModal  
+
+END
+
+PUBLIC SUB btnAcerca_Click()
+FAcercade.Center
+FAcercade.ShowModal  
+
+END
+
+PUBLIC SUB Form_Open()
+ME.Title = MGlobal.Version()
+ME.Center  
+
+END

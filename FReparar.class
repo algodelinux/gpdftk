@@ -1,0 +1,54 @@
+' Gambas class file
+
+PRIVATE comando AS NEW String[]
+
+PUBLIC SUB btnCancelar_Click()
+
+ME.Close  
+
+END
+
+PUBLIC SUB btnOrigen_Click()
+
+  DIM destino AS String
+  
+  Dialog.Title = "Seleccione el archivo PDF que desea reparar"
+  Dialog.Filter = ["Todos los ficheros (*.*)"]  
+  IF Dialog.OpenFile(TRUE) THEN 
+     Message.Info("Debe seleccionar un archivo PDF.")
+  ELSE 
+     txbOrigen.Text = Dialog.Path
+     destino = Left$(txbOrigen.Text, Len(txbOrigen.Text) - 4)
+     txbDestino.Text = destino & "_reparado.pdf"
+  END IF
+END
+
+PUBLIC SUB btnReparar_Click()
+  IF txbOrigen = "" THEN 
+     Message.Info("Debe seleccionar el archivo PDF que desea reparar.")  
+  ELSE 
+     comando.Add("pdftk")
+     comando.Add(txbOrigen.Text)
+     comando.Add("output")
+     comando.Add(txbDestino.Text)
+     EXEC comando WAIT
+     Message.Info("Proceso concluido.")  
+     ME.Close
+  ENDIF 
+END
+
+PUBLIC SUB Process_Kill()
+  
+  IF LAST.Value <> 0 THEN 
+     Message.Error("Se ha producido un error en la operación.")
+  ENDIF   
+END
+
+PUBLIC SUB btnDestino_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF destino"
+  Dialog.Filter = ["Archivos pdf (*.pdf)", "Todos los ficheros (*.*)"]  
+  Dialog.Path = txbDestino.Text
+  Dialog.SaveFile
+  
+END

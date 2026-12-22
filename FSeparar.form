@@ -1,0 +1,48 @@
+# Gambas Form File 2.0
+
+{ Form Form
+  MoveScaled(28.3636,24.0909,87,23)
+  Text = ("Separar las p\xC3\xA1ginas de un PDF en archivos independientes")
+  Icon = Picture["imagenes/gpdftk.xpm"]
+  Border = Window.Fixed
+  { panOpciones Panel
+    MoveScaled(3,2,82,12)
+    Border = Border.Raised
+    { lblOrigen Label
+      MoveScaled(2,2,11,3)
+      Text = ("Archivo PDF")
+    }
+    { txbOrigen TextBox
+      MoveScaled(14,2,57,3)
+      Text = ("")
+    }
+    { btnOrigen Button
+      MoveScaled(73,2,6,3)
+      Text = ("")
+      Picture = Picture["imagenes/folder_green_open.png"]
+    }
+    { lblDestino Label
+      MoveScaled(2,7,11,3)
+      Text = ("Directorio")
+    }
+    { txbDestino TextBox
+      MoveScaled(14,7,57,3)
+      Text = ("")
+    }
+    { btnDestino Button
+      MoveScaled(73,7,6,3)
+      Text = ("")
+      Picture = Picture["imagenes/folder_green_open.png"]
+    }
+  }
+  { btnAplicar Button
+    MoveScaled(50,16,16,5)
+    Text = ("&Aplicar")
+    Picture = Picture["imagenes/editcut.png"]
+  }
+  { btnCancelar Button
+    MoveScaled(69,16,16,5)
+    Text = ("&Cancelar")
+    Picture = Picture["imagenes/Exit.png"]
+  }
+}

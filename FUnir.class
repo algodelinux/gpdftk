@@ -1,0 +1,65 @@
+' Gambas class file
+
+PRIVATE comando AS NEW String[]
+PRIVATE destino AS String
+PRIVATE seleccionados AS String
+
+PUBLIC SUB btnCancelar_Click()
+
+ME.Close  
+
+END
+
+PUBLIC SUB btnOrigen_Click()
+  DIM elemento AS String
+  seleccionados = ""
+  Dialog.Title = "Seleccione los archivos PDF que desea unir"
+  Dialog.Filter = ["Todos los ficheros (*.*)"]  
+  IF Dialog.OpenFile(TRUE) THEN 
+     Message.Info("Debe seleccionar los archivos PDF que desea unir.")
+  ELSE 
+     FOR EACH elemento IN Dialog.Paths
+       seleccionados = seleccionados & elemento & " "
+     NEXT 
+     txbOrigen.Text = Trim$(seleccionados)
+     
+     destino = Left$(Dialog.Paths[0], Len(Dialog.Paths[0]) - 4)
+     txbDestino.Text = destino & "_union.pdf"
+  END IF
+END
+
+PUBLIC SUB btnAplicar_Click()
+  DIM elemento AS String
+  DIM hProc AS Process
+  
+  IF txbOrigen = "" THEN 
+     Message.Info("Debe seleccionar los archivos PDF que desea unir.")  
+  ELSE 
+     comando.Add("pdftk")
+     FOR EACH elemento IN Dialog.Paths
+       comando.Add(elemento)
+     NEXT 
+     comando.Add("cat")
+     comando.Add("output")
+     comando.Add(txbDestino.Text)
+     EXEC comando WAIT
+     Message.Info("Proceso concluido.")  
+     ME.Close
+  ENDIF 
+END
+
+PUBLIC SUB Process_Kill()
+  
+  IF LAST.Value <> 0 THEN 
+     Message.Error("Se ha producido un error en la operación.")
+  ENDIF   
+END
+
+PUBLIC SUB btnDestino_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF destino"
+  Dialog.Filter = ["Archivos pdf (*.pdf)", "Todos los ficheros (*.*)"]  
+  Dialog.Path = txbDestino.Text
+  Dialog.SaveFile
+  
+END

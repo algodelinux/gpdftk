@@ -1,0 +1,63 @@
+' Gambas class file
+
+PRIVATE comando AS NEW String[]
+PRIVATE destino AS String
+
+PUBLIC SUB btnCancelar_Click()
+
+ME.Close  
+
+END
+
+PUBLIC SUB btnOrigen_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF que desea desencriptar"
+  Dialog.Filter = ["Todos los ficheros (*.*)"]  
+  IF Dialog.OpenFile(TRUE) THEN 
+     Message.Info("Debe seleccionar un archivo PDF.")
+  ELSE 
+     txbOrigen.Text = Dialog.Path
+     destino = Left$(txbOrigen.Text, Len(txbOrigen.Text) - 4)
+     txbDestino.Text = destino & "_desencriptado.pdf"
+  END IF
+END
+
+PUBLIC SUB btnDesencriptar_Click()
+ 
+  IF txbOrigen = "" THEN 
+     Message.Info("Debe seleccionar el archivo PDF que desea desencriptar")  
+  ELSE 
+     ' Construimos el comando
+     comando.Add("pdftk")
+     comando.Add(txbOrigen.Text)
+     IF txbPropietario.Text <> "" THEN 
+        comando.Add("input_pw")
+        comando.Add(txbPropietario.Text)
+     ENDIF 
+     comando.Add("output")
+     comando.Add(txbDestino.Text)
+          
+     ' Ejecutamos el comando
+     EXEC comando WAIT
+     Message.Info("Proceso concluido.")  
+     ME.Close
+  ENDIF 
+END
+
+PUBLIC SUB Process_Kill()
+  
+  IF LAST.Value <> 0 THEN 
+     Message.Error("Se ha producido un error en la operación.")
+  ENDIF   
+END
+
+PUBLIC SUB btnDestino_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF destino"
+  Dialog.Filter = ["Archivos pdf (*.pdf)", "Todos los ficheros (*.*)"]  
+  Dialog.Path = txbDestino.Text
+  Dialog.SaveFile
+  
+END
+
+

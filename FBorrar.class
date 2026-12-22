@@ -1,0 +1,99 @@
+' Gambas class file
+
+PRIVATE comando AS NEW String[]
+PRIVATE destino AS String
+
+PUBLIC SUB btnCancelar_Click()
+
+ME.Close  
+
+END
+
+PUBLIC SUB btnOrigen_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF en el que desea eliminar páginas"
+  Dialog.Filter = ["Todos los ficheros (*.*)"]  
+  IF Dialog.OpenFile(TRUE) THEN 
+     Message.Info("Debe seleccionar un archivo PDF.")
+  ELSE 
+     txbOrigen.Text = Dialog.Path
+     destino = Left$(txbOrigen.Text, Len(txbOrigen.Text) - 4)
+     txbDestino.Text = destino & "_modificado.pdf"
+  END IF
+END
+
+PUBLIC SUB btnEliminar_Click()
+  DIM anterior AS Integer
+  DIM posterior AS Integer
+  DIM desde AS String
+  DIM hasta AS String
+  DIM numerodepaginas AS String
+  DIM intervalo AS String
+  
+  IF txbOrigen = "" THEN 
+     Message.Info("Debe seleccionar el archivo PDF en el que desea eliminar páginas")  
+  ELSE 
+     desde = txbDesde.Text
+     hasta = txbHasta.Text
+
+     ' Obtenemos un fichero de estadísticas        
+     comando.Add("pdftk")
+     comando.Add(txbOrigen.Text)
+     comando.Add("dump_data")
+     comando.Add("output")
+     comando.Add("/tmp/report.txt")
+     EXEC comando WAIT 
+     
+     comando.Clear
+
+     ' Obtenemos el número de páginas del documento
+     SHELL "grep 'NumberOfPages' /tmp/report.txt |cut -f2 -d' '" TO numerodepaginas
+     
+     anterior = Val(txbDesde.Text) - 1
+     posterior = Val(txbHasta.Text) + 1
+     
+     IF Val(txbDesde.Text) < 1 THEN 
+        desde = "1"
+        anterior = 0
+     ENDIF 
+     
+     IF txbHasta.Text = "" THEN 
+        hasta = "end"
+        posterior = numerodepaginas
+     ENDIF 
+            
+     ' Construimos el comando
+     comando.Add("pdftk")
+     comando.Add(txbOrigen.Text)
+     comando.Add("cat")
+     IF anterior > 1 THEN 
+        comando.Add("1-" & Str$(anterior))
+     ENDIF 
+     IF posterior < Val(numerodepaginas) THEN 
+        comando.Add(Str$(posterior) & "-end")
+     ENDIF 
+     comando.Add("output")
+     comando.Add(txbDestino.Text)
+     ' Ejecutamos el comando
+     EXEC comando WAIT
+     Message.Info("Proceso concluido.")  
+     ME.Close
+  ENDIF 
+END
+
+PUBLIC SUB Process_Kill()
+  
+  IF LAST.Value <> 0 THEN 
+     Message.Error("Se ha producido un error en la operación.")
+  ENDIF   
+END
+
+PUBLIC SUB btnDestino_Click()
+
+  Dialog.Title = "Seleccione el archivo PDF destino"
+  Dialog.Filter = ["Archivos pdf (*.pdf)", "Todos los ficheros (*.*)"]  
+  Dialog.Path = txbDestino.Text
+  Dialog.SaveFile
+  
+END
+
