@@ -59,16 +59,17 @@ La ventana principal incluye:
 - Editar título, autor, asunto y palabras clave de los metadatos.
 - Intercalar las páginas de dos PDF, por ejemplo impares y pares.
 - Numerar páginas con formato, intervalo, posición y apariencia configurables.
+- Agregar cabeceras y pies personalizados con texto, fecha, nombre del archivo y numeración.
 
 Pulse **Manual** o use **Alt+M** para consultar la guía dentro de la aplicación, sin necesidad de conexión.
 
-Las operaciones sobre el documento las realiza PDFtk; la numeración genera primero sus capas con ReportLab. La interfaz valida los datos, muestra sus errores y solo confirma el proceso cuando termina correctamente.
+Las operaciones sobre el documento las realiza PDFtk; la numeración, las cabeceras y los pies generan primero sus capas con ReportLab. La interfaz valida los datos, muestra sus errores y solo confirma el proceso cuando termina correctamente.
 
 > **Permisos y seguridad:** para que PDFtk aplique restricciones, el diálogo de permisos genera el destino con cifrado de 128 bits y contraseñas vacías. No es una protección fuerte; para proteger con clave utilicen **Encriptar archivo PDF**. Consulte las recomendaciones del [manual](docs/manual-usuario.md#59-encriptar-archivo-pdf).
 
 ## Ejecutar desde el código fuente
 
-Requisitos: Python 3.10 o posterior, Tkinter y PDFtk disponible como `pdftk` en el `PATH`. La numeración también requiere ReportLab y DejaVu Sans.
+Requisitos: Python 3.10 o posterior, Tkinter y PDFtk disponible como `pdftk` en el `PATH`. La numeración, las cabeceras y los pies también requieren ReportLab y DejaVu Sans.
 
 ```bash
 python3 run_gpdftk.py
@@ -97,7 +98,7 @@ Los artefactos se generan sin firma. El firmado y la subida se realizan después
 python3 -m unittest discover -s tests -v
 ```
 
-Las 46 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk. Las de numeración necesitan ReportLab.
+Las 49 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk. Las de numeración, cabeceras y pies necesitan ReportLab.
 
 ## Estructura
 
@@ -106,6 +107,7 @@ Las 46 pruebas unitarias no necesitan pantalla gráfica ni una instalación de P
 - `gpdftk/palette.py`: paleta de colores de la interfaz.
 - `gpdftk/manual.py`: carga y formato del manual integrado.
 - `gpdftk/numbering.py`: generación de capas de numeración con ReportLab.
+- `gpdftk/headers.py`: generación de cabeceras y pies personalizados.
 - `run_gpdftk.py`: lanzador directo y punto de entrada instalado.
 - `docs/manual-usuario.md`: manual completo en español.
 - `icons/`: logotipo y iconos SVG editables, además de `render.sh` para regenerar los PNG.

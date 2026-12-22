@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox
 from typing import Callable, Sequence
 
 from . import __version__
+from . import headers
 from . import manual
 from . import numbering
 from . import palette
@@ -1154,6 +1155,102 @@ class NumberingDialog(PdfDialog):
                 pass
 
 
+class HeaderFooterDialog(NumberingDialog):
+    dialog_title = "Agregar cabeceras y pies de página"
+    source_title = "Seleccione el archivo PDF al que desea agregar cabeceras o pies"
+    destination_suffix = "_cabeceras_pies.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF al que desea agregar cabeceras o pies."
+    action_text = "Aplicar"
+    action_icon = "headers.png"
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.header = tk.StringVar(master)
+        self.footer = tk.StringVar(master)
+        super().__init__(master, app)
+
+    def build_options(self, parent: tk.Frame) -> None:
+        texts = tk.LabelFrame(parent, text="Textos e intervalo", padx=10, pady=8)
+        texts.pack(fill="x")
+        texts.columnconfigure(1, weight=1)
+        tk.Label(texts, text="Cabecera:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.header, width=52).grid(
+            row=0, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(texts, text="Pie:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.footer, width=52).grid(
+            row=1, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(texts, text="Desde:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.start, width=8).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(texts, text="Hasta:").grid(row=2, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.end, width=8).grid(
+            row=2, column=3, padx=5, pady=4, sticky="w"
+        )
+        self.total_label = tk.Label(texts, text="")
+        self.total_label.grid(row=3, column=1, columnspan=3, padx=5, pady=4, sticky="w")
+        appearance = tk.LabelFrame(parent, text="Apariencia", padx=10, pady=8)
+        appearance.pack(fill="x", pady=(8, 0))
+        tk.Label(appearance, text="Horizontal:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("left", "Izquierda"), ("center", "Centro"), ("right", "Derecha")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.horizontal,
+            ).grid(row=0, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Tamaño:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.font_size, width=6).grid(
+            row=1, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Margen:").grid(row=1, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.margin, width=6).grid(
+            row=1, column=3, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Color:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.color, width=10).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+
+    def options(self) -> headers.HeaderFooterOptions:
+        try:
+            start = int(self.start.get())
+            end = int(self.end.get()) if self.end.get().strip() else None
+            font_size = int(self.font_size.get())
+            margin = int(self.margin.get())
+        except ValueError as error:
+            raise ValueError("Desde, Hasta, Tamaño y Margen deben ser números enteros.") from error
+        return headers.HeaderFooterOptions(
+            header=self.header.get(),
+            footer=self.footer.get(),
+            start=start,
+            end=end,
+            horizontal=self.horizontal.get(),
+            font_size=font_size,
+            margin=margin,
+            color=self.color.get(),
+        )
+
+    def prepare(self, source: str, destination: str) -> None:
+        options = self.options()
+        with tempfile.NamedTemporaryFile(
+            prefix="gpdftk-headers-",
+            suffix=".pdf",
+            delete=False,
+        ) as overlay:
+            self.overlay_path = Path(overlay.name)
+        headers.create_header_footer_overlay(
+            self.geometries,
+            self.overlay_path,
+            source,
+            options,
+        )
+
+
 class ManualDialog(ModalDialog):
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         super().__init__(master, app, "Manual de usuario")
@@ -1308,12 +1405,10 @@ class MainWindow(tk.Tk):
             ("Metadatos", "metadata.png", MetadataDialog),
             ("Intercalar\npáginas", "shuffle.png", ShuffleDialog),
             ("Numerar\npáginas", "numbering.png", NumberingDialog),
+            ("Cabeceras y\npies", "headers.png", HeaderFooterDialog),
         )
         for index, (label, icon, dialog_class) in enumerate(buttons):
-            if index < 12:
-                row, column = divmod(index, 4)
-            else:
-                row, column = 3, index - 11
+            row, column = divmod(index, 4)
             tk.Button(
                 operations,
                 text=label,

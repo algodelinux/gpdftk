@@ -17,7 +17,8 @@ Depends: ${misc:Depends}, python3 (>= 3.10), python3-tk, python3-reportlab,
 Description: interfaz gráfica en español para PDFtk
  gpdftk permite comprimir, descomprimir, unir, dividir, extraer, eliminar,
  encriptar, desencriptar, reparar y rotar páginas de documentos PDF, así como
- ajustar permisos, añadir marcas de agua, editar metadatos, intercalar y numerar páginas.
+ ajustar permisos, añadir marcas de agua, editar metadatos, intercalar, numerar
+ páginas y agregar cabeceras y pies.
  .
  Esta versión está migrada a Python y Tkinter, conserva la distribución de
  la aplicación Gambas original e incorpora un diseño y unos iconos renovados.

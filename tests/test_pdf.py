@@ -386,6 +386,7 @@ class ResourceTests(unittest.TestCase):
             "imagenes/Exit.png",
             "imagenes/file_locked.png",
             "imagenes/folder_green_open.png",
+            "imagenes/headers.png",
             "imagenes/kwikdisk.png",
             "imagenes/mail.png",
             "imagenes/manual.png",
@@ -410,7 +411,7 @@ class ResourceTests(unittest.TestCase):
             "icons/256x256/gpdftk.png": 256,
         }
         sources = list((root / "icons" / "operations").glob("*.svg"))
-        self.assertEqual(len(sources), 19)
+        self.assertEqual(len(sources), 20)
         self.assertTrue((root / "icons" / "gpdftk.svg").is_file())
         for source in sources:
             expected[f"imagenes/{source.stem}.png"] = 32

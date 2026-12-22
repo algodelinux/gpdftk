@@ -1,6 +1,6 @@
 # Recursos gráficos
 
-`gpdftk.svg` contiene el logotipo principal. `operations/` contiene los 19 iconos de las operaciones y de los botones Manual, Metadatos, Acerca de, Salir y selección de archivos.
+`gpdftk.svg` contiene el logotipo principal. `operations/` contiene los 20 iconos de las operaciones y de los botones Manual, Metadatos, Acerca de, Salir y selección de archivos.
 
 Todos comparten una rejilla de 64×64, trazos redondeados y la paleta índigo/turquesa de la aplicación. El icono de salida utiliza la variante roja y el selector de archivos utiliza una variante turquesa.
 

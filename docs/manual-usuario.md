@@ -12,7 +12,7 @@ Esta versión está migrada a Python y Tkinter. Conserva la distribución de ope
 - Python 3.10 o posterior.
 - Tkinter, proporcionado en Ubuntu por el paquete `python3-tk`.
 - PDFtk, proporcionado habitualmente por `pdftk-java`. En Ubuntu puede ser necesario tener habilitado el componente `universe`.
-- ReportLab y DejaVu Sans, necesarios solamente para numerar páginas. En Ubuntu se instalan con `python3-reportlab` y `fonts-dejavu-core`.
+- ReportLab y DejaVu Sans, necesarios para numerar páginas y agregar cabeceras o pies. En Ubuntu se instalan con `python3-reportlab` y `fonts-dejavu-core`.
 
 El paquete declara estas dependencias para que APT pueda instalarlas automáticamente.
 
@@ -60,7 +60,7 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas. **Metadatos**, **Intercalar páginas** y **Numerar páginas** ocupan una última fila centrada. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
+La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas y cuatro filas. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
 
 Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
@@ -263,6 +263,28 @@ Superpone un número en cada página mediante una capa generada con ReportLab y 
 - Esta primera versión rechaza las páginas rotadas. Puede normalizarlas antes con **Orientación de páginas**.
 - El PDF auxiliar se elimina al terminar, tanto si la operación tiene éxito como si falla.
 
+### 5.16. Agregar cabeceras y pies personalizados
+
+Permite escribir una cabecera, un pie o ambos a la vez. Los textos se generan con ReportLab y se superponen con `multistamp`.
+
+1. Pulse **Cabeceras y pies**.
+2. Seleccione el PDF y escriba los textos que necesite.
+3. Use estos marcadores en cualquiera de los dos campos:
+   - `{page}`: número real de la página.
+   - `{total}`: total de páginas del documento.
+   - `{date}`: fecha actual en formato `DD/MM/YYYY`.
+   - `{filename}`: nombre del archivo de origen, incluida su extensión.
+4. Configure el intervalo, la alineación horizontal, el tamaño, el margen y el color.
+5. Revise el destino y pulse **Aplicar**.
+
+Ejemplo de cabecera: `{filename} — {date}`. Ejemplo de pie: `Página {page} de {total}`.
+
+- Destino predeterminado: `nombre_cabeceras_pies.pdf`.
+- Debe escribir al menos una cabecera o un pie.
+- Las páginas fuera del intervalo no reciben textos.
+- Esta primera versión rechaza las páginas rotadas; puede normalizarlas antes con **Orientación de páginas**.
+- El PDF auxiliar se elimina al terminar, incluso si PDFtk falla.
+
 ## 6. Acerca de
 
 El botón **Acerca de** muestra la versión, el autor original y la información de la migración. Los créditos se desplazan automáticamente. Pulse **Cerrar**, **Intro** o **Escape** para salir del diálogo.
@@ -286,7 +308,7 @@ Instale el módulo gráfico:
 sudo apt install python3-tk
 ```
 
-### La numeración indica que falta ReportLab
+### La numeración, las cabeceras o los pies indican que falta ReportLab
 
 Instale ReportLab y la fuente DejaVu:
 
