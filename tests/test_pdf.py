@@ -243,6 +243,8 @@ class ResourceTests(unittest.TestCase):
         resources = [
             "gpdftk.png",
             "docs/manual-usuario.md",
+            "docs/capturas/interfaz.png",
+            "docs/capturas/manual.png",
             "imagenes/acercade.png",
             "imagenes/ark_extract.png",
             "imagenes/ark.png",

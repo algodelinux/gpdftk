@@ -6,6 +6,16 @@ Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-t
 
 La versión actual está migrada a **Python y Tkinter** y se distribuye bajo **GPL-3.0 o posterior**.
 
+## Capturas
+
+### Ventana principal
+
+![Ventana principal de gpdftk](docs/capturas/interfaz.png)
+
+### Manual integrado
+
+![Manual de usuario integrado de gpdftk](docs/capturas/manual.png)
+
 ## Documentación
 
 - **[Manual de usuario](docs/manual-usuario.md)**: instalación, todas las operaciones, seguridad y solución de problemas.

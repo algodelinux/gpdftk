@@ -7,3 +7,6 @@ icons/128x128/gpdftk.png usr/share/icons/hicolor/128x128/apps/
 icons/256x256/gpdftk.png usr/share/icons/hicolor/256x256/apps/
 run_gpdftk.py usr/lib/gpdftk/
 debian/gpdftk.desktop usr/share/applications/
+gpdftk.png usr/share/doc/gpdftk/
+docs/capturas/interfaz.png usr/share/doc/gpdftk/docs/capturas/
+docs/capturas/manual.png usr/share/doc/gpdftk/docs/capturas/
