@@ -6,6 +6,7 @@ gpdftk (0.0.37+repack-0ubuntu2) noble; urgency=medium
   * Add interface and manual screenshots to the README.
   * Add PDF metadata editing.
   * Add page interleaving for two PDF files.
+  * Add page numbering with ReportLab overlays.
 
  -- Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>  Tue, 22 Dec 2026 19:58:05 +0000
 

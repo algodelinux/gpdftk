@@ -2,7 +2,8 @@ Source: gpdftk
 Section: utils
 Priority: optional
 Maintainer: Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>
-Build-Depends: debhelper-compat (= 13), python3 (>= 3.10)
+Build-Depends: debhelper-compat (= 13), python3 (>= 3.10), python3-reportlab,
+ fonts-dejavu-core
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 Homepage: https://github.com/algodelinux/gpdftk
@@ -11,11 +12,12 @@ Vcs-Browser: https://github.com/algodelinux/gpdftk
 
 Package: gpdftk
 Architecture: all
-Depends: ${misc:Depends}, python3 (>= 3.10), python3-tk, pdftk-java | pdftk
+Depends: ${misc:Depends}, python3 (>= 3.10), python3-tk, python3-reportlab,
+ fonts-dejavu-core, pdftk-java | pdftk
 Description: interfaz gráfica en español para PDFtk
  gpdftk permite comprimir, descomprimir, unir, dividir, extraer, eliminar,
  encriptar, desencriptar, reparar y rotar páginas de documentos PDF, así como
- ajustar permisos, añadir marcas de agua, editar metadatos e intercalar páginas.
+ ajustar permisos, añadir marcas de agua, editar metadatos, intercalar y numerar páginas.
  .
  Esta versión está migrada a Python y Tkinter, conserva la distribución de
  la aplicación Gambas original e incorpora un diseño y unos iconos renovados.

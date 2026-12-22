@@ -12,6 +12,7 @@ Esta versión está migrada a Python y Tkinter. Conserva la distribución de ope
 - Python 3.10 o posterior.
 - Tkinter, proporcionado en Ubuntu por el paquete `python3-tk`.
 - PDFtk, proporcionado habitualmente por `pdftk-java`. En Ubuntu puede ser necesario tener habilitado el componente `universe`.
+- ReportLab y DejaVu Sans, necesarios solamente para numerar páginas. En Ubuntu se instalan con `python3-reportlab` y `fonts-dejavu-core`.
 
 El paquete declara estas dependencias para que APT pueda instalarlas automáticamente.
 
@@ -59,7 +60,7 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas. **Metadatos** e **Intercalar páginas** ocupan una última fila centrada. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
+La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas. **Metadatos**, **Intercalar páginas** y **Numerar páginas** ocupan una última fila centrada. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
 
 Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
@@ -217,7 +218,7 @@ La operación ajusta la rotación indicada en la estructura del PDF; los visores
 
 Permite consultar y modificar el título, el autor, el asunto y las palabras clave del documento mediante `dump_data` y `update_info` de PDFtk.
 
-1. Pulse **Metadatos** en la parte inferior de la ventana principal.
+1. Pulse **Metadatos**.
 2. Seleccione el PDF con el botón de carpeta. La aplicación leerá y mostrará sus metadatos actuales.
 3. Modifique los campos que necesite. Puede dejar un campo vacío para borrar su valor.
 4. Revise el destino y pulse **Guardar**.
@@ -245,6 +246,23 @@ El orden resultante es A1, B1, A2, B2, y así sucesivamente. Si un documento tie
 pdftk A=impares.pdf B=pares.pdf shuffle A B output completo.pdf
 ```
 
+### 5.15. Numerar páginas
+
+Superpone un número en cada página mediante una capa generada con ReportLab y aplicada con `multistamp` de PDFtk.
+
+1. Pulse **Numerar páginas**.
+2. Seleccione el PDF. La aplicación leerá el número, las dimensiones y la rotación de sus páginas.
+3. Escriba el formato. Use `{page}` para el número de página y `{total}` para el total del documento; el valor inicial es `Página {page} de {total}`.
+4. Indique el intervalo, la posición horizontal, el pie o la cabecera, el tamaño, el margen y el color `#RRGGBB`.
+5. Revise el destino y pulse **Numerar**.
+
+- Destino predeterminado: `nombre_numerado.pdf`.
+- La numeración corresponde a la posición real de cada página en el documento.
+- Las páginas fuera del intervalo no reciben texto.
+- El tamaño debe estar entre 6 y 72 puntos y el margen no puede ser negativo.
+- Esta primera versión rechaza las páginas rotadas. Puede normalizarlas antes con **Orientación de páginas**.
+- El PDF auxiliar se elimina al terminar, tanto si la operación tiene éxito como si falla.
+
 ## 6. Acerca de
 
 El botón **Acerca de** muestra la versión, el autor original y la información de la migración. Los créditos se desplazan automáticamente. Pulse **Cerrar**, **Intro** o **Escape** para salir del diálogo.
@@ -266,6 +284,14 @@ Instale el módulo gráfico:
 
 ```bash
 sudo apt install python3-tk
+```
+
+### La numeración indica que falta ReportLab
+
+Instale ReportLab y la fuente DejaVu:
+
+```bash
+sudo apt install python3-reportlab fonts-dejavu-core
 ```
 
 ### PDFtk devuelve un error

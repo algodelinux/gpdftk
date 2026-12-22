@@ -10,6 +10,13 @@ class PdfTkError(RuntimeError):
     pass
 
 
+@dataclass(frozen=True)
+class PageGeometry:
+    width: float
+    height: float
+    rotation: int = 0
+
+
 ALLOWED_PERMISSIONS = frozenset(
     {
         "Printing",
@@ -91,6 +98,43 @@ def metadata_command(source: str, destination: str, info_file: str) -> list[str]
     source, destination = _source_and_destination(source, destination)
     info_file = _required(info_file, "Debe preparar el archivo de metadatos.")
     return [source, "update_info", info_file, "output", destination]
+
+
+def parse_page_geometries(data: str) -> list[PageGeometry]:
+    dimensions: list[tuple[float, float]] = []
+    rotations: list[int] = []
+    for line in data.splitlines():
+        if line.startswith("PageMediaDimensions:"):
+            parts = line.split(":", 1)[1].split()
+            if len(parts) != 2:
+                raise PdfTkError("PDFtk devolvió unas dimensiones de página no válidas.")
+            try:
+                dimensions.append((float(parts[0]), float(parts[1])))
+            except ValueError as error:
+                raise PdfTkError("PDFtk devolvió unas dimensiones de página no válidas.") from error
+        elif line.startswith(("PageMediaRotation:", "PageMediaRotations:")):
+            try:
+                rotations.append(int(line.split(":", 1)[1].strip()))
+            except ValueError as error:
+                raise PdfTkError("PDFtk devolvió una rotación de página no válida.") from error
+    if not dimensions:
+        raise PdfTkError("No se pudo obtener la geometría de las páginas del documento.")
+    if rotations and len(rotations) != len(dimensions):
+        raise PdfTkError("PDFtk devolvió una geometría de páginas incompleta.")
+    return [
+        PageGeometry(
+            width,
+            height,
+            rotations[index] if rotations else 0,
+        )
+        for index, (width, height) in enumerate(dimensions)
+    ]
+
+
+def numbering_command(source: str, overlay: str, destination: str) -> list[str]:
+    source, destination = _source_and_destination(source, destination)
+    overlay = _required(overlay, "Debe preparar el PDF de numeración.")
+    return [source, "multistamp", overlay, "output", destination]
 
 
 def compress_command(source: str, destination: str) -> list[str]:
@@ -295,6 +339,11 @@ class PdfTk:
                 except ValueError as error:
                     raise PdfTkError("PDFtk devolvió un número de páginas no válido.") from error
         raise PdfTkError("No se pudo obtener el número de páginas del documento.")
+
+    def page_geometries(self, source: str) -> list[PageGeometry]:
+        source = _required(source, "Debe seleccionar el archivo PDF de origen.")
+        result = self.run([source, "dump_data", "output", "-"])
+        return parse_page_geometries(result.stdout)
 
     def read_metadata(self, source: str) -> dict[str, str]:
         source = _required(source, "Debe seleccionar el archivo PDF de origen.")

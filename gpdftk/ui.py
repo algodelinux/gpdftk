@@ -8,6 +8,7 @@ from typing import Callable, Sequence
 
 from . import __version__
 from . import manual
+from . import numbering
 from . import palette
 from . import pdf
 from .pdf import PdfTk, PdfTkError
@@ -991,6 +992,168 @@ class MetadataDialog(PdfDialog):
                 pass
 
 
+class NumberingDialog(PdfDialog):
+    dialog_title = "Numerar las páginas de un archivo PDF"
+    source_title = "Seleccione el archivo PDF que desea numerar"
+    destination_suffix = "_numerado.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF que desea numerar."
+    action_text = "Numerar"
+    action_icon = "numbering.png"
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.format = tk.StringVar(master, value="Página {page} de {total}")
+        self.start = tk.StringVar(master, value="1")
+        self.end = tk.StringVar(master)
+        self.horizontal = tk.StringVar(master, value="center")
+        self.vertical = tk.StringVar(master, value="bottom")
+        self.font_size = tk.StringVar(master, value="10")
+        self.margin = tk.StringVar(master, value="20")
+        self.color = tk.StringVar(master, value="#4F46E5")
+        self.geometries: list[pdf.PageGeometry] = []
+        self.geometry_source = ""
+        self.overlay_path: Path | None = None
+        super().__init__(master, app)
+
+    def build_file_panel(self, parent: tk.Frame) -> None:
+        super().build_file_panel(parent)
+        self.source_entry.configure(state="readonly")
+
+    def build_options(self, parent: tk.Frame) -> None:
+        numbering_frame = tk.LabelFrame(parent, text="Numeración", padx=10, pady=8)
+        numbering_frame.pack(fill="x")
+        numbering_frame.columnconfigure(1, weight=1)
+        tk.Label(numbering_frame, text="Formato:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.format, width=46).grid(
+            row=0, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(numbering_frame, text="Desde:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.start, width=8).grid(
+            row=1, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(numbering_frame, text="Hasta:").grid(row=1, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.end, width=8).grid(
+            row=1, column=3, padx=5, pady=4, sticky="w"
+        )
+        self.total_label = tk.Label(numbering_frame, text="")
+        self.total_label.grid(row=2, column=1, columnspan=3, padx=5, pady=4, sticky="w")
+        appearance = tk.LabelFrame(parent, text="Apariencia", padx=10, pady=8)
+        appearance.pack(fill="x", pady=(8, 0))
+        tk.Label(appearance, text="Horizontal:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("left", "Izquierda"), ("center", "Centro"), ("right", "Derecha")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.horizontal,
+            ).grid(row=0, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Vertical:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("bottom", "Pie"), ("top", "Cabecera")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.vertical,
+            ).grid(row=1, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Tamaño:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.font_size, width=6).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Margen:").grid(row=2, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.margin, width=6).grid(
+            row=2, column=3, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Color:").grid(row=3, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.color, width=10).grid(
+            row=3, column=1, padx=5, pady=4, sticky="w"
+        )
+
+    def choose_source(self) -> None:
+        source = filedialog.askopenfilename(
+            parent=self,
+            title=self.source_title,
+            filetypes=PDF_FILETYPES,
+        )
+        if not source:
+            return
+        try:
+            geometries = self.app.pdf.page_geometries(source)
+        except (OSError, ValueError, PdfTkError) as error:
+            messagebox.showerror(
+                "gpdftk",
+                f"No se pudo leer la geometría del documento:\n{error}",
+                parent=self,
+            )
+            return
+        self.geometries = geometries
+        self.geometry_source = source
+        self.source.set(source)
+        self.destination.set(self.default_destination(source))
+        self.start.set("1")
+        self.end.set(str(len(geometries)))
+        self.total_label.configure(text=f"Total: {len(geometries)} páginas")
+
+    def validate(self) -> tuple[str, str] | None:
+        paths = super().validate()
+        if paths is None:
+            return None
+        if self.geometry_source != paths[0]:
+            messagebox.showerror(
+                "gpdftk",
+                "Seleccione el PDF con el botón de carpeta para leer sus páginas.",
+                parent=self,
+            )
+            return None
+        return paths
+
+    def options(self) -> numbering.NumberingOptions:
+        try:
+            start = int(self.start.get())
+            end = int(self.end.get()) if self.end.get().strip() else None
+            font_size = int(self.font_size.get())
+            margin = int(self.margin.get())
+        except ValueError as error:
+            raise ValueError("Desde, Hasta, Tamaño y Margen deben ser números enteros.") from error
+        return numbering.NumberingOptions(
+            format=self.format.get(),
+            start=start,
+            end=end,
+            horizontal=self.horizontal.get(),
+            vertical=self.vertical.get(),
+            font_size=font_size,
+            margin=margin,
+            color=self.color.get(),
+        )
+
+    def prepare(self, source: str, destination: str) -> None:
+        options = self.options()
+        with tempfile.NamedTemporaryFile(
+            prefix="gpdftk-numbering-",
+            suffix=".pdf",
+            delete=False,
+        ) as overlay:
+            self.overlay_path = Path(overlay.name)
+        numbering.create_overlay(self.geometries, self.overlay_path, options)
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        if self.overlay_path is None:
+            raise ValueError("No se pudo preparar el PDF de numeración.")
+        return pdf.numbering_command(source, str(self.overlay_path), destination)
+
+    def cleanup(self) -> None:
+        path, self.overlay_path = self.overlay_path, None
+        if path is not None:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
 class ManualDialog(ModalDialog):
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         super().__init__(master, app, "Manual de usuario")
@@ -1144,6 +1307,7 @@ class MainWindow(tk.Tk):
             ("Orientación\nde páginas", "view_orientation.png", RotateDialog),
             ("Metadatos", "metadata.png", MetadataDialog),
             ("Intercalar\npáginas", "shuffle.png", ShuffleDialog),
+            ("Numerar\npáginas", "numbering.png", NumberingDialog),
         )
         for index, (label, icon, dialog_class) in enumerate(buttons):
             if index < 12:
