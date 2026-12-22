@@ -1,0 +1,22 @@
+.TH GPDFTK 1 "22 Dec 2026" "gpdftk 0.0.37" "User Commands"
+.SH NAME
+gpdftk \- interfaz gráfica en español para PDFtk
+.SH SYNOPSIS
+.B gpdftk
+.SH DESCRIPTION
+.B gpdftk
+ofrece una interfaz gráfica para comprimir, descomprimir, unir, dividir,
+extraer, eliminar, encriptar, desencriptar, reparar y rotar páginas de
+documentos PDF, además de ajustar permisos y añadir marcas de agua.
+.PP
+La aplicación conserva el diseño, los textos y los iconos de la versión
+Gambas original. Las operaciones son realizadas por PDFtk.
+.SH REQUIREMENTS
+Requiere Python 3.10 o posterior, Tkinter y el ejecutable
+.B pdftk
+disponible en el PATH.
+.SH NOTES
+La operación de permisos genera el PDF de destino con cifrado de 128 bits y
+contraseñas vacías, como requiere PDFtk para aplicar las restricciones.
+.SH SEE ALSO
+.BR pdftk (1)
