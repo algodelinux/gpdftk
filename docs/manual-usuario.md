@@ -4,7 +4,7 @@
 
 gpdftk es una interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite realizar operaciones habituales sobre documentos PDF sin escribir comandos en una terminal.
 
-Esta versión está migrada a Python y Tkinter. Conserva la distribución, los textos y los iconos de la aplicación Gambas original, creada por Esteban M. Navas Martín.
+Esta versión está migrada a Python y Tkinter. Conserva la distribución de operaciones, los textos y los iconos de la aplicación Gambas original, creada por Esteban M. Navas Martín, y presenta botones compactos con una paleta de colores moderna.
 
 ## 2. Requisitos
 

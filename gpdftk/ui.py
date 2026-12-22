@@ -6,8 +6,9 @@ from tkinter import filedialog, messagebox
 from typing import Callable, Sequence
 
 from . import __version__
-from .pdf import PdfTk, PdfTkError
+from . import palette
 from . import pdf
+from .pdf import PdfTk, PdfTkError
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -15,8 +16,14 @@ IMAGE_DIR = BASE_DIR / "imagenes"
 PDF_FILETYPES = [("Archivos PDF", "*.pdf"), ("Todos los ficheros", "*")]
 
 
-def center_window(window: tk.Tk | tk.Toplevel, width: int, height: int) -> None:
+def center_window(
+    window: tk.Tk | tk.Toplevel,
+    width: int | None = None,
+    height: int | None = None,
+) -> None:
     window.update_idletasks()
+    width = window.winfo_reqwidth() if width is None else width
+    height = window.winfo_reqheight() if height is None else height
     x = max((window.winfo_screenwidth() - width) // 2, 0)
     y = max((window.winfo_screenheight() - height) // 2, 0)
     window.geometry(f"{width}x{height}+{x}+{y}")
@@ -40,10 +47,148 @@ class Images:
         return self._images["application"]
 
 
-class ModalDialog(tk.Toplevel):
-    window_width = 820
-    window_height = 300
+def style_button(button: tk.Button, primary_button: tk.Button | None) -> None:
+    text = str(button.cget("text"))
+    icon_only = not text.strip()
+    if button is primary_button or text == "Cerrar":
+        background = palette.PRIMARY
+        hover = palette.PRIMARY_HOVER
+        foreground = palette.WHITE
+    elif text == "Salir":
+        background = palette.DANGER
+        hover = palette.DANGER_HOVER
+        foreground = palette.WHITE
+    else:
+        background = palette.SURFACE
+        hover = palette.PRIMARY_LIGHT
+        foreground = palette.PRIMARY if "\n" in text or text == "Acerca de" else palette.TEXT
+    button.configure(
+        bg=background,
+        fg=foreground,
+        activebackground=hover,
+        activeforeground=foreground,
+        disabledforeground=palette.MUTED,
+        relief="flat",
+        borderwidth=0,
+        highlightthickness=1,
+        highlightbackground=palette.BORDER if background == palette.SURFACE else background,
+        highlightcolor=palette.PRIMARY,
+        font=("Sans", 10, "bold"),
+        cursor="hand2",
+        padx=6 if icon_only else 10,
+        pady=4 if icon_only else (8 if "\n" in text else 6),
+    )
+    button.bind(
+        "<Enter>",
+        lambda event, target=button, color=hover: target.configure(bg=color),
+    )
+    button.bind(
+        "<Leave>",
+        lambda event, target=button, color=background: target.configure(bg=color),
+    )
 
+
+def apply_theme(
+    widget: tk.Widget,
+    background: str = palette.BACKGROUND,
+    primary_button: tk.Button | None = None,
+) -> None:
+    if isinstance(widget, (tk.Tk, tk.Toplevel)):
+        widget.configure(bg=palette.BACKGROUND)
+    if isinstance(widget, tk.LabelFrame):
+        background = palette.SURFACE
+        widget.configure(
+            bg=background,
+            fg=palette.PRIMARY,
+            relief="solid",
+            borderwidth=1,
+            highlightthickness=0,
+            font=("Sans", 10, "bold"),
+        )
+    elif isinstance(widget, tk.Frame):
+        relief = str(widget.cget("relief"))
+        is_card = relief in {"raised", "sunken", "ridge", "solid"}
+        is_card = is_card or int(widget.cget("highlightthickness")) > 0
+        if is_card:
+            background = palette.SURFACE
+            widget.configure(
+                bg=background,
+                relief="flat",
+                borderwidth=0,
+                highlightthickness=1,
+                highlightbackground=palette.BORDER,
+            )
+        else:
+            widget.configure(bg=background)
+    elif isinstance(widget, tk.Label):
+        widget.configure(bg=background, fg=palette.TEXT, font=("Sans", 10))
+    elif isinstance(widget, tk.Button):
+        style_button(widget, primary_button)
+    elif isinstance(widget, tk.Entry):
+        widget.configure(
+            bg=palette.SURFACE,
+            fg=palette.TEXT,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=1,
+            highlightbackground=palette.BORDER,
+            highlightcolor=palette.PRIMARY,
+            insertbackground=palette.TEXT,
+            selectbackground=palette.PRIMARY_LIGHT,
+            selectforeground=palette.TEXT,
+            font=("Sans", 10),
+        )
+        widget.bind(
+            "<FocusIn>",
+            lambda event, target=widget: target.configure(highlightbackground=palette.PRIMARY),
+        )
+        widget.bind(
+            "<FocusOut>",
+            lambda event, target=widget: target.configure(highlightbackground=palette.BORDER),
+        )
+    elif isinstance(widget, (tk.Radiobutton, tk.Checkbutton)):
+        widget.configure(
+            bg=background,
+            fg=palette.TEXT,
+            activebackground=background,
+            activeforeground=palette.TEXT,
+            selectcolor=palette.PRIMARY_LIGHT,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=0,
+            font=("Sans", 10),
+        )
+    elif isinstance(widget, tk.Text):
+        widget.configure(
+            bg=palette.SURFACE,
+            fg=palette.TEXT,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=1,
+            highlightbackground=palette.BORDER,
+            insertbackground=palette.TEXT,
+            selectbackground=palette.PRIMARY_LIGHT,
+            selectforeground=palette.TEXT,
+            font=("Sans", 10),
+        )
+        widget.tag_configure("title", foreground=palette.PRIMARY, font=("Sans", 12, "bold"))
+        widget.tag_configure("heading", foreground=palette.PRIMARY, font=("Sans", 10, "bold"))
+        widget.tag_configure("center", foreground=palette.TEXT)
+    elif isinstance(widget, tk.Scrollbar):
+        widget.configure(
+            bg=palette.BORDER,
+            troughcolor=palette.BACKGROUND,
+            activebackground=palette.PRIMARY,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=0,
+            width=12,
+        )
+    for child in widget.winfo_children():
+        apply_theme(child, background, primary_button)
+
+
+class ModalDialog(tk.Toplevel):
     def __init__(self, master: tk.Tk, app: MainWindow, title: str) -> None:
         super().__init__(master)
         self.app = app
@@ -54,7 +199,9 @@ class ModalDialog(tk.Toplevel):
         self.transient(master)
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         self.build()
-        center_window(self, self.window_width, self.window_height)
+        apply_theme(self, primary_button=getattr(self, "action_button", None))
+        self.update_idletasks()
+        center_window(self, max(self.winfo_reqwidth(), 640), self.winfo_reqheight())
         self.wait_visibility()
         self.grab_set()
 
@@ -348,7 +495,6 @@ class SplitDialog(PdfDialog):
     empty_source_message = "Debe seleccionar el archivo PDF que desea separar."
     action_text = "Dividir"
     action_icon = "editcut.png"
-    window_height = 300
 
     def default_destination(self, source: str) -> str:
         return str(Path(source).with_suffix(""))
@@ -402,7 +548,6 @@ class WatermarkDialog(PdfDialog):
     source_title = "Seleccione el archivo PDF al que desea aplicar una marca de agua"
     empty_source_message = "Debe seleccionar el archivo PDF al que desea aplicar una marca de agua."
     action_icon = "mail.png"
-    window_height = 340
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.watermark = tk.StringVar(master)
@@ -463,7 +608,6 @@ class DeleteDialog(PdfDialog):
     empty_source_message = "Debe seleccionar el archivo PDF en el que desea eliminar páginas."
     action_text = "Eliminar"
     action_icon = "eraser.png"
-    window_height = 370
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.start = tk.StringVar(master, value="1")
@@ -496,7 +640,6 @@ class RotateDialog(PdfDialog):
     source_title = "Seleccione el archivo PDF al que desea ajustar la orientación"
     empty_source_message = "Debe seleccionar el archivo PDF al que desea ajustar la orientación."
     action_icon = "view_orientation.png"
-    window_height = 410
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.start = tk.StringVar(master, value="1")
@@ -540,7 +683,6 @@ class ExtractDialog(PdfDialog):
     empty_source_message = "Debe seleccionar el archivo PDF del que desea extraer páginas."
     action_text = "Extraer"
     action_icon = "editpaste.png"
-    window_height = 430
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.start = tk.StringVar(master, value="1")
@@ -601,7 +743,6 @@ class EncryptDialog(PdfDialog):
     empty_source_message = "Debe seleccionar el archivo PDF que desea encriptar."
     action_text = "Encriptar"
     action_icon = "file_locked.png"
-    window_height = 430
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.bits = tk.StringVar(master, value="40")
@@ -642,7 +783,6 @@ class DecryptDialog(PdfDialog):
     empty_source_message = "Debe seleccionar el archivo PDF que desea desencriptar."
     action_text = "Desencriptar"
     action_icon = "unlock.png"
-    window_height = 370
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self.owner_password = tk.StringVar(master)
@@ -666,7 +806,6 @@ class PermissionsDialog(PdfDialog):
     destination_suffix = "_permisos.pdf"
     empty_source_message = "Debe seleccionar un archivo PDF para aplicarle los permisos."
     action_icon = "view_right.png"
-    window_height = 590
     permission_rows = (
         ("DegradedPrinting", "Permitir impresión con calidad degradada"),
         ("Printing", "Permitir impresión con la mayor calidad"),
@@ -706,8 +845,6 @@ class PermissionsDialog(PdfDialog):
 
 
 class AboutDialog(ModalDialog):
-    window_width = 620
-    window_height = 460
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         self._scroll_job: str | None = None
@@ -760,7 +897,7 @@ class AboutDialog(ModalDialog):
             ("Aplicación original creada con Gambas 1.9.49 bajo LinEx 2006\n", "center"),
             ("Compilada en Gambas 2.7 en Debian Lenny\n\n", "center"),
             ("Versión migrada a Python con Tkinter\n", "heading"),
-            ("Se conservan el diseño, los textos y los iconos originales.\n", "center"),
+            ("Textos e iconos originales, con un diseño compacto actualizado.\n", "center"),
         )
         for text, tag in blocks:
             self.credits.insert("end", text, tag)
@@ -789,11 +926,7 @@ class MainWindow(tk.Tk):
         container = tk.Frame(self, padx=12, pady=12)
         container.pack(fill="both", expand=True)
         operations = tk.Frame(container)
-        operations.pack(fill="both", expand=True)
-        for column in range(4):
-            operations.columnconfigure(column, weight=1, uniform="operations")
-        for row in range(3):
-            operations.rowconfigure(row, weight=1, uniform="operations")
+        operations.pack(fill="x")
         buttons = (
             ("Comprimir\narchivo PDF", "ark.png", CompressDialog),
             ("Descomprimir\narchivo PDF", "ark_extract.png", DecompressDialog),
@@ -814,11 +947,11 @@ class MainWindow(tk.Tk):
                 operations,
                 text=label,
                 image=self.images.load(icon),
-                compound="top",
-                width=18,
-                height=5,
+                compound="left",
+                width=15,
+                height=3,
                 command=lambda dialog=dialog_class: self.open_dialog(dialog),
-            ).grid(row=row, column=column, padx=6, pady=6, sticky="nsew")
+            ).grid(row=row, column=column, padx=5, pady=5)
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
@@ -845,7 +978,8 @@ class MainWindow(tk.Tk):
         ).grid(row=0, column=2, padx=5)
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())
-        center_window(self, 820, 560)
+        apply_theme(self)
+        center_window(self)
 
     def open_dialog(self, dialog_class: type[ModalDialog]) -> None:
         dialog = dialog_class(self, self)

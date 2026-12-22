@@ -1,6 +1,6 @@
 # gpdftk
 
-Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite trabajar con documentos PDF desde una ventana sencilla, conservando el diseño y los iconos de la aplicación Gambas original.
+Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite trabajar con documentos PDF desde una ventana compacta y moderna, manteniendo los textos y los iconos de la aplicación Gambas original.
 
 La versión actual está migrada a **Python y Tkinter** y se distribuye bajo **GPL-3.0 o posterior**.
 
@@ -80,12 +80,13 @@ Los artefactos se generan sin firma. El firmado y la subida se realizan después
 python3 -m unittest discover -s tests -v
 ```
 
-Las 26 pruebas de la lógica no necesitan pantalla gráfica ni una instalación de PDFtk.
+Las 28 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk.
 
 ## Estructura
 
 - `gpdftk/pdf.py`: construcción, validación y ejecución de comandos PDFtk.
 - `gpdftk/ui.py`: ventana principal, diálogos y recursos gráficos.
+- `gpdftk/palette.py`: paleta de colores de la interfaz.
 - `run_gpdftk.py`: lanzador directo y punto de entrada instalado.
 - `docs/manual-usuario.md`: manual completo en español.
 - `debian/`: empaquetado para Noble y Jammy.
