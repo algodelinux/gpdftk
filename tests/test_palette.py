@@ -35,6 +35,8 @@ class PaletteTests(unittest.TestCase):
             (palette.PRIMARY, palette.PRIMARY_LIGHT),
             (palette.WHITE, palette.DANGER),
             (palette.WHITE, palette.DANGER_HOVER),
+            (palette.DANGER, palette.DANGER_LIGHT),
+            (palette.DANGER_HOVER, palette.DANGER_LIGHT_HOVER),
         )
         for foreground, background in pairs:
             with self.subTest(foreground=foreground, background=background):
@@ -52,6 +54,8 @@ class PaletteTests(unittest.TestCase):
             palette.BORDER,
             palette.DANGER,
             palette.DANGER_HOVER,
+            palette.DANGER_LIGHT,
+            palette.DANGER_LIGHT_HOVER,
             palette.WHITE,
         )
         for color in colors:

@@ -50,33 +50,41 @@ class Images:
 def style_button(button: tk.Button, primary_button: tk.Button | None) -> None:
     text = str(button.cget("text"))
     icon_only = not text.strip()
-    if button is primary_button or text == "Cerrar":
+    is_primary = button is primary_button or text == "Cerrar"
+    if is_primary:
         background = palette.PRIMARY
         hover = palette.PRIMARY_HOVER
         foreground = palette.WHITE
+        active_foreground = foreground
+        font = ("Sans", 10, "bold")
     elif text == "Salir":
-        background = palette.DANGER
-        hover = palette.DANGER_HOVER
-        foreground = palette.WHITE
+        background = palette.DANGER_LIGHT
+        hover = palette.DANGER_LIGHT_HOVER
+        foreground = palette.DANGER
+        active_foreground = palette.DANGER_HOVER
+        font = ("Sans", 10, "bold")
     else:
         background = palette.SURFACE
         hover = palette.PRIMARY_LIGHT
-        foreground = palette.PRIMARY if "\n" in text or text == "Acerca de" else palette.TEXT
+        foreground = palette.TEXT
+        active_foreground = foreground
+        font = ("Sans", 10)
     button.configure(
         bg=background,
         fg=foreground,
         activebackground=hover,
-        activeforeground=foreground,
+        activeforeground=active_foreground,
         disabledforeground=palette.MUTED,
         relief="flat",
         borderwidth=0,
         highlightthickness=1,
-        highlightbackground=palette.BORDER if background == palette.SURFACE else background,
+        highlightbackground=palette.BORDER if background != palette.PRIMARY else background,
         highlightcolor=palette.PRIMARY,
-        font=("Sans", 10, "bold"),
+        font=font,
+        underline=-1,
         cursor="hand2",
-        padx=6 if icon_only else 10,
-        pady=4 if icon_only else (8 if "\n" in text else 6),
+        padx=6 if icon_only else 12,
+        pady=4 if icon_only else 8,
     )
     button.bind(
         "<Enter>",
@@ -201,7 +209,7 @@ class ModalDialog(tk.Toplevel):
         self.build()
         apply_theme(self, primary_button=getattr(self, "action_button", None))
         self.update_idletasks()
-        center_window(self, max(self.winfo_reqwidth(), 640), self.winfo_reqheight())
+        center_window(self, max(self.winfo_reqwidth(), 720), self.winfo_reqheight())
         self.wait_visibility()
         self.grab_set()
 
@@ -927,6 +935,8 @@ class MainWindow(tk.Tk):
         container.pack(fill="both", expand=True)
         operations = tk.Frame(container)
         operations.pack(fill="x")
+        for column in range(4):
+            operations.columnconfigure(column, weight=1, uniform="operations")
         buttons = (
             ("Comprimir\narchivo PDF", "ark.png", CompressDialog),
             ("Descomprimir\narchivo PDF", "ark_extract.png", DecompressDialog),
@@ -948,10 +958,8 @@ class MainWindow(tk.Tk):
                 text=label,
                 image=self.images.load(icon),
                 compound="left",
-                width=15,
-                height=3,
                 command=lambda dialog=dialog_class: self.open_dialog(dialog),
-            ).grid(row=row, column=column, padx=5, pady=5)
+            ).grid(row=row, column=column, padx=6, pady=6, sticky="ew")
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
@@ -979,7 +987,8 @@ class MainWindow(tk.Tk):
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())
         apply_theme(self)
-        center_window(self)
+        self.update_idletasks()
+        center_window(self, max(self.winfo_reqwidth(), 760), self.winfo_reqheight())
 
     def open_dialog(self, dialog_class: type[ModalDialog]) -> None:
         dialog = dialog_class(self, self)
