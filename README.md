@@ -1,33 +1,78 @@
 # gpdftk
 
-Interfaz gráfica en español para las operaciones habituales de PDFtk. El proyecto conserva las fuentes originales en Gambas y los recursos gráficos, y ahora incluye una versión migrada a Python con Tkinter.
+Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite trabajar con documentos PDF desde una ventana sencilla, conservando el diseño y los iconos de la aplicación Gambas original.
 
-## Requisitos
+La versión actual está migrada a **Python y Tkinter** y se distribuye bajo **GPL-3.0 o posterior**.
 
-- Python 3.10 o posterior, con el módulo Tkinter. En Debian y Ubuntu se instala con el paquete `python3-tk`.
-- PDFtk, ejecutable como `pdftk` y disponible en el `PATH`. En distribuciones que empaquetan la implementación Java, el paquete suele llamarse `pdftk-java`.
+## Documentación
 
-No se necesitan paquetes Python de terceros.
+- **[Manual de usuario](docs/manual-usuario.md)**: instalación, todas las operaciones, seguridad y solución de problemas.
+- **[Empaquetado para Ubuntu](debian/README.source)**: construcción de paquetes binarios y fuente para Noble y Jammy, y publicación en PPA.
+- **[Licencia](LICENSE)**: texto completo de GNU GPL versión 3.
 
-## Ejecutar
+## Instalación en Ubuntu
 
-Desde la raíz del repositorio:
+Cuando el paquete esté publicado en el PPA:
+
+```bash
+sudo add-apt-repository ppa:PROPIETARIO/PPA
+sudo apt update
+sudo apt install gpdftk
+```
+
+También puede instalar un paquete descargado:
+
+```bash
+sudo apt install ./gpdftk_0.0.37+repack-0ubuntu1_all.deb
+```
+
+El paquete instala `/usr/bin/gpdftk`, una entrada en el menú de aplicaciones, el manual de usuario y una página de manual. Declara como dependencias Python 3.10 o posterior, `python3-tk` y `pdftk-java | pdftk`.
+
+## Uso rápido
+
+1. Inicie **gpdftk** desde el menú de aplicaciones o con `gpdftk` en una terminal.
+2. Pulse una operación.
+3. Seleccione el PDF de origen y revise el destino generado automáticamente.
+4. Configure las opciones y pulse **Aplicar**.
+
+La ventana principal incluye:
+
+- Comprimir y descomprimir PDF.
+- Ajustar permisos y reparar documentos.
+- Dividir y unir archivos.
+- Extraer o eliminar páginas.
+- Encriptar y desencriptar documentos.
+- Añadir marcas de agua.
+- Cambiar la orientación de páginas.
+
+Las operaciones las realiza PDFtk. La interfaz valida los datos, muestra sus errores y solo confirma el proceso cuando termina correctamente.
+
+> **Permisos y seguridad:** para que PDFtk aplique restricciones, el diálogo de permisos genera el destino con cifrado de 128 bits y contraseñas vacías. No es una protección fuerte; para proteger con clave utilicen **Encriptar archivo PDF**. Consulte las recomendaciones del [manual](docs/manual-usuario.md#59-encriptar-archivo-pdf).
+
+## Ejecutar desde el código fuente
+
+Requisitos: Python 3.10 o posterior, Tkinter y PDFtk disponible como `pdftk` en el `PATH`.
 
 ```bash
 python3 run_gpdftk.py
 ```
 
-También se puede iniciar con:
+También:
 
 ```bash
 python3 -m gpdftk
 ```
 
-La ventana principal conserva la distribución original de cuatro columnas y tres filas, los textos en español y los iconos de `imagenes/`. Cada botón abre el diálogo correspondiente para comprimir, descomprimir, ajustar permisos, reparar, dividir, unir, extraer, eliminar, encriptar, desencriptar, añadir una marca de agua o cambiar la orientación de páginas.
+No se necesitan paquetes Python de terceros.
 
-Las operaciones sigue realizándolas PDFtk. La interfaz valida los archivos y los intervalos, muestra la salida de error del programa y solo confirma la operación cuando PDFtk termina correctamente.
+## Paquetes para Noble y Jammy
 
-Para que PDFtk aplique los permisos, el diálogo correspondiente genera el destino con cifrado de 128 bits y contraseñas vacías; así se conserva el diseño original, que no solicita claves en esta operación.
+El directorio `debian/` usa debhelper y formato fuente `3.0 (quilt)` para construir:
+
+- Paquete binario `all` para Ubuntu 24.04 Noble y Ubuntu 22.04 Jammy.
+- Paquetes fuente (`.dsc`, tarball original, tarball Debian y `_source.changes`) para subir al PPA.
+
+Los artefactos se generan sin firma. El firmado y la subida se realizan después con `debsign` y `dput`; las instrucciones completas están en [`debian/README.source`](debian/README.source).
 
 ## Pruebas
 
@@ -35,14 +80,19 @@ Para que PDFtk aplique los permisos, el diálogo correspondiente genera el desti
 python3 -m unittest discover -s tests -v
 ```
 
-Las pruebas de la lógica no necesitan una pantalla gráfica ni una instalación de PDFtk.
+Las 26 pruebas de la lógica no necesitan pantalla gráfica ni una instalación de PDFtk.
 
 ## Estructura
 
 - `gpdftk/pdf.py`: construcción, validación y ejecución de comandos PDFtk.
 - `gpdftk/ui.py`: ventana principal, diálogos y recursos gráficos.
-- `gpdftk/__main__.py`: entrada de `python3 -m gpdftk`.
-- `run_gpdftk.py`: lanzador directo.
-- `tests/`: pruebas unitarias de la lógica.
-- `imagenes/` y `gpdftk.png`: recursos originales, reutilizados sin modificaciones.
-- Archivos `.class`, `.form`, `.module` y `gpdftk.gambas`: versión Gambas original, conservada como referencia.
+- `run_gpdftk.py`: lanzador directo y punto de entrada instalado.
+- `docs/manual-usuario.md`: manual completo en español.
+- `debian/`: empaquetado para Noble y Jammy.
+- `tests/`: pruebas unitarias.
+- `imagenes/` y `gpdftk.png`: recursos originales sin modificaciones.
+- Archivos `.class`, `.form`, `.module` y `gpdftk.gambas`: versión Gambas original conservada como referencia.
+
+## Licencia y créditos
+
+Proyecto distribuido bajo **GPL-3.0 o posterior**. La aplicación Gambas original fue creada por **Esteban M. Navas Martín**; la migración a Python se realiza con colaboradores del proyecto.

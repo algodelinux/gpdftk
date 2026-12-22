@@ -1,0 +1,275 @@
+# Manual de usuario de gpdftk
+
+## 1. Introducción
+
+gpdftk es una interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite realizar operaciones habituales sobre documentos PDF sin escribir comandos en una terminal.
+
+Esta versión está migrada a Python y Tkinter. Conserva la distribución, los textos y los iconos de la aplicación Gambas original, creada por Esteban M. Navas Martín.
+
+## 2. Requisitos
+
+- Ubuntu 24.04 Noble o Ubuntu 22.04 Jammy para los paquetes preparados.
+- Python 3.10 o posterior.
+- Tkinter, proporcionado en Ubuntu por el paquete `python3-tk`.
+- PDFtk, proporcionado habitualmente por `pdftk-java`. En Ubuntu puede ser necesario tener habilitado el componente `universe`.
+
+El paquete declara estas dependencias para que APT pueda instalarlas automáticamente.
+
+## 3. Instalación
+
+### Desde el PPA
+
+Cuando el paquete esté publicado, sustituya `PROPIETARIO` y `PPA` por los valores correspondientes:
+
+```bash
+sudo add-apt-repository ppa:PROPIETARIO/PPA
+sudo apt update
+sudo apt install gpdftk
+```
+
+### Desde un archivo `.deb`
+
+Descargue el paquete y, desde el directorio que lo contiene, ejecute:
+
+```bash
+sudo apt install ./gpdftk_0.0.37+repack-0ubuntu1_all.deb
+```
+
+APT resolverá las dependencias si están disponibles en los repositorios configurados.
+
+### Desde el código fuente
+
+Con Python, Tkinter y PDFtk instalados:
+
+```bash
+python3 run_gpdftk.py
+```
+
+También puede ejecutar:
+
+```bash
+python3 -m gpdftk
+```
+
+## 4. Inicio y ventana principal
+
+Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
+
+```bash
+gpdftk
+```
+
+La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Acerca de** y **Salir**.
+
+Para realizar una operación:
+
+1. Pulse el botón correspondiente.
+2. Seleccione el PDF de origen con el botón de carpeta.
+3. Revise el destino generado automáticamente o cámbielo con el selector.
+4. Complete las opciones propias de la operación.
+5. Pulse **Aplicar**, o el botón con el nombre de la operación.
+6. Espere el mensaje **Proceso concluido**.
+
+La aplicación no confirma el éxito si PDFtk termina con un error. En ese caso muestra el detalle devuelto por PDFtk y mantiene el diálogo abierto para que pueda corregir los datos.
+
+Como medida de protección, el destino debe ser diferente del archivo de origen.
+
+## 5. Operaciones
+
+### 5.1. Comprimir archivo PDF
+
+Reduce el tamaño de los flujos internos del PDF mediante la opción `compress` de PDFtk.
+
+- Destino predeterminado: `nombre_comprimido.pdf`.
+- La compresión no garantiza una reducción apreciable si el documento ya está comprimido o contiene principalmente imágenes.
+
+### 5.2. Descomprimir archivo PDF
+
+Expande los flujos internos mediante `uncompress`.
+
+- Destino predeterminado: `nombre_descomprimido.pdf`.
+- El archivo resultante puede ocupar más espacio.
+
+### 5.3. Ajustar permisos
+
+Permite seleccionar las operaciones que PDFtk autoriza en el documento de destino:
+
+- Impresión con calidad degradada.
+- Impresión con la mayor calidad.
+- Modificación del contenido.
+- Concatenación con otros documentos.
+- Copia de texto e imágenes.
+- Modificación de comentarios y anotaciones.
+- Relleno de formularios.
+- Todos los privilegios.
+
+- Destino predeterminado: `nombre_permisos.pdf`.
+
+**Importante:** PDFtk solo aplica estas restricciones si especifica cifrado. Por eso esta operación genera el destino con cifrado de 128 bits y contraseñas vacías, sin añadir campos al diseño original. Al quedar la contraseña de propietario vacía, las restricciones no deben considerarse una protección fuerte. Para proteger un documento con una clave, utilice **Encriptar archivo PDF**.
+
+### 5.4. Reparar archivo PDF
+
+Reescribe el documento mediante PDFtk, lo que puede resolver problemas estructurales de algunos PDF dañados.
+
+- Destino predeterminado: `nombre_reparado.pdf`.
+- No puede recuperar contenido que falte ni reparar cualquier tipo de corrupción.
+
+### 5.5. Dividir archivo PDF
+
+Separa cada página en un PDF independiente mediante la operación `burst`.
+
+1. Seleccione el PDF de origen.
+2. Elija el directorio de destino. Si no existe, la aplicación lo crea.
+3. Pulse **Dividir**.
+
+Los archivos se denominan `pagina_01.pdf`, `pagina_02.pdf`, etc. PDFtk también puede generar un archivo `doc_data.txt` con metadatos del documento.
+
+### 5.6. Unir archivos PDF
+
+Combina varios PDF en uno solo.
+
+1. Pulse la carpeta de **Archivos PDF**.
+2. Seleccione todos los documentos que desea unir.
+3. Revise en el campo de origen el orden en que aparecerán.
+4. Compruebe el destino y pulse **Unir**.
+
+- Destino predeterminado: `primer_archivo_union.pdf`.
+- Los caminos se pasan a PDFtk como argumentos independientes, por lo que se admiten espacios en los nombres.
+
+### 5.7. Extraer páginas de un PDF
+
+Crea un documento nuevo con un intervalo de páginas.
+
+- **Desde:** primera página del intervalo; el valor inicial es 1.
+- **Hasta:** última página. Si se deja vacío, se utiliza la última página del documento.
+- **Seleccionar:** todas, pares o impares.
+- **Orden:** normal o inverso. El orden inverso invierte las páginas dentro del intervalo.
+
+- Destino predeterminado: `nombre_seleccion.pdf`.
+
+Ejemplos:
+
+- `Desde 2`, `Hasta vacío`, todas y normal: páginas 2 hasta el final.
+- `Desde 1`, `Hasta 10`, pares: páginas 2, 4, 6, 8 y 10.
+- `Desde 1`, `Hasta 5`, todas e inverso: páginas 5, 4, 3, 2 y 1.
+
+### 5.8. Borrar páginas de un PDF
+
+Elimina un intervalo y conserva las páginas anteriores y posteriores.
+
+- **Desde:** primera página que desea eliminar.
+- **Hasta:** última página que desea eliminar. Vacío significa la última página del documento.
+- Destino predeterminado: `nombre_modificado.pdf`.
+
+No se puede eliminar el documento completo. Si desea conservar solo algunas páginas, utilice **Extraer páginas de un PDF**.
+
+### 5.9. Encriptar archivo PDF
+
+Protege el documento de destino con una contraseña de usuario, una de propietario o ambas.
+
+- **Usuario:** controla la apertura del documento.
+- **Propietario:** controla los permisos y la configuración de seguridad.
+- **40 bits:** opción antigua para compatibilidad; no recomendada para información sensible.
+- **128 bits:** ofrece más fuerza que 40 bits, pero sigue siendo un cifrado antiguo. Para datos especialmente sensibles, considere herramientas modernas con AES-256.
+
+- Destino predeterminado: `nombre_encriptado.pdf`.
+
+Recomendaciones:
+
+- Establezca una contraseña de propietario además de la de usuario.
+- No use contraseñas que ya use en otros servicios.
+- Compruebe que puede abrir el archivo resultante antes de borrar el original.
+- Las contraseñas se transmiten a PDFtk como argumentos del proceso. En equipos multiusuario, un administrador podría inspeccionarlas durante la operación.
+
+### 5.10. Desencriptar archivo PDF
+
+Genera una copia sin el cifrado del original cuando se proporciona una contraseña válida.
+
+- Destino predeterminado: `nombre_desencriptado.pdf`.
+- Introduzca la contraseña de propietario o la contraseña que PDFtk acepte para esa operación.
+- Solo debe desencriptar documentos que esté autorizado a modificar.
+
+### 5.11. Añadir marca de agua
+
+Inserta un PDF como fondo de otro documento.
+
+1. Seleccione el documento que desea modificar.
+2. Seleccione el PDF que contiene la marca de agua.
+3. Compruebe el destino y pulse **Aplicar**.
+
+- Destino predeterminado: `nombre_modificado.pdf`.
+- Es recomendable que ambos PDF tengan el mismo tamaño de página.
+- Al utilizarse como fondo, la marca puede quedar oculta por contenido opaco del documento original.
+
+### 5.12. Orientación de páginas
+
+Cambia la rotación de un intervalo sin alterar el resto del documento.
+
+- **Desde / Hasta:** intervalo que desea modificar. Vacío en **Hasta** significa la última página.
+- **Orientación:** 0°, 90°, 180° o 270°.
+- Destino predeterminado: `nombre_modificado.pdf`.
+
+La operación ajusta la rotación indicada en la estructura del PDF; los visores deben respetarla al mostrar o imprimir las páginas.
+
+## 6. Acerca de
+
+El botón **Acerca de** muestra la versión, el autor original y la información de la migración. Los créditos se desplazan automáticamente. Pulse **Cerrar**, **Intro** o **Escape** para salir del diálogo.
+
+## 7. Solución de problemas
+
+### Aparece «No se encuentra el programa 'pdftk'»
+
+Instale PDFtk y compruebe que el ejecutable está en el `PATH`:
+
+```bash
+sudo apt install pdftk-java
+command -v pdftk
+```
+
+### Python indica que falta Tkinter
+
+Instale el módulo gráfico:
+
+```bash
+sudo apt install python3-tk
+```
+
+### PDFtk devuelve un error
+
+Lea el detalle del diálogo. Las causas habituales son:
+
+- El PDF de origen está dañado o cifrado.
+- Falta la contraseña del documento.
+- El intervalo de páginas no existe.
+- El directorio de destino no existe o no tiene permisos de escritura.
+- El archivo de destino está abierto por otra aplicación.
+
+Corrija la causa y vuelva a pulsar la operación. No se mostrará un mensaje de éxito si el proceso falla.
+
+### El archivo de destino no cambia al usar el selector
+
+Seleccione un archivo en el diálogo y pulse **Abrir** o **Guardar**. El campo se actualiza al confirmar el selector; también puede escribir la ruta directamente.
+
+### La marca de agua no se ve
+
+Compruebe el tamaño de página, la transparencia y el contenido del PDF utilizado como marca. Recuerde que la aplicación la coloca como fondo.
+
+## 8. Desinstalación
+
+```bash
+sudo apt remove gpdftk
+```
+
+La desinstalación elimina la aplicación, pero no borra los PDF que haya creado. Para eliminar también los ficheros de configuración del sistema que pudiera dejar el paquete:
+
+```bash
+sudo apt purge gpdftk
+```
+
+## 9. Licencia y créditos
+
+gpdftk se distribuye bajo **GNU GPL versión 3 o posterior**. Puede consultar el texto en el archivo `LICENSE` del proyecto.
+
+- Aplicación Gambas original: Esteban M. Navas Martín.
+- Versión Python/Tkinter: colaboradores de gpdftk.
+- Motor PDF: PDFtk.

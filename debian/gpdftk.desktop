@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=gpdftk
+Comment=Interfaz gráfica en español para PDFtk
+Exec=gpdftk
+Icon=gpdftk
+Terminal=false
+Categories=Office;Graphics;Utility;
+Keywords=PDF;PDFtk;documentos;
+StartupNotify=true

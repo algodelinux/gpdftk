@@ -1,0 +1,66 @@
+# Empaquetado de gpdftk
+
+El paquete usa debhelper con compatibilidad 13 y formato fuente `3.0 (quilt)`. La versión upstream de empaquetado es `0.0.37+repack`: el tarball original excluye `gpdftk.gambas`, un ejecutable Gambas compilado que no es necesario para construir ni ejecutar la versión Python. Las fuentes Gambas `.class`, `.form` y `.module` se conservan como referencia.
+
+## Dependencias de construcción
+
+En Ubuntu 24.04 Noble o Ubuntu 22.04 Jammy:
+
+```bash
+sudo apt install devscripts debhelper dpkg-dev lintian python3
+```
+
+## Construir para Noble
+
+Desde una revisión que ya contenga estos ficheros, generar el tarball original en el directorio padre. `.gitattributes` excluye automáticamente `debian/` y `gpdftk.gambas`:
+
+```bash
+git archive --format=tar.gz \
+  --prefix=gpdftk-0.0.37+repack/ \
+  -o ../gpdftk_0.0.37+repack.orig.tar.gz HEAD
+
+dpkg-buildpackage -us -uc
+```
+
+El comando genera el paquete binario, el `.dsc`, el tarball Debian y los `.changes` en el directorio padre. No firma los artefactos.
+
+## Construir para Jammy
+
+Hacer la construcción en una copia independiente para no mezclar los artefactos de ambas series. Desde el directorio padre del repositorio:
+
+```bash
+cp -a gpdftk gpdftk-jammy
+cd gpdftk-jammy
+sed -i '1s/ noble;/ jammy;/' debian/changelog
+dpkg-buildpackage -us -uc
+```
+
+Se mantiene la misma versión en Noble y Jammy porque son destinos independientes; solo cambia la distribución del `changelog`. El tarball original es el mismo para ambas.
+
+## Revisar e instalar el binario
+
+```bash
+dpkg-deb -I ../gpdftk_0.0.37+repack-0ubuntu1_all.deb
+dpkg-deb -c ../gpdftk_0.0.37+repack-0ubuntu1_all.deb
+lintian ../gpdftk_0.0.37+repack-0ubuntu1_all.deb
+sudo apt install ../gpdftk_0.0.37+repack-0ubuntu1_all.deb
+```
+
+Para desinstalar:
+
+```bash
+sudo apt remove gpdftk
+```
+
+## Firmar y subir al PPA
+
+Antes de firmar, comprobad que el nombre y el correo de `debian/control` y `debian/changelog` coinciden con los de la clave que utilizará Launchpad. Después, desde cada directorio de construcción:
+
+```bash
+dpkg-buildpackage -S -us -uc
+lintian --profile ubuntu ../gpdftk_0.0.37+repack-0ubuntu1_source.changes
+debsign -k ID_DE_LA_CLAVE ../gpdftk_0.0.37+repack-0ubuntu1_source.changes
+dput ppa:PROPIETARIO/PPA ../gpdftk_0.0.37+repack-0ubuntu1_source.changes
+```
+
+Sustituid `ID_DE_LA_CLAVE`, `PROPIETARIO` y `PPA` por los valores correspondientes. El paquete declara `pdftk-java | pdftk`; en Ubuntu puede ser necesario tener habilitado el componente `universe` para instalar `pdftk-java`.
