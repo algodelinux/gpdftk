@@ -242,6 +242,7 @@ class ResourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         resources = [
             "gpdftk.png",
+            "docs/manual-usuario.md",
             "imagenes/acercade.png",
             "imagenes/ark_extract.png",
             "imagenes/ark.png",
@@ -254,6 +255,7 @@ class ResourceTests(unittest.TestCase):
             "imagenes/folder_green_open.png",
             "imagenes/kwikdisk.png",
             "imagenes/mail.png",
+            "imagenes/manual.png",
             "imagenes/unlock.png",
             "imagenes/view_orientation.png",
             "imagenes/view_right.png",
@@ -263,6 +265,28 @@ class ResourceTests(unittest.TestCase):
                 path = root / resource
                 self.assertTrue(path.is_file())
                 self.assertGreater(path.stat().st_size, 0)
+
+    def test_icon_dimensions_and_editable_sources(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        expected = {
+            "gpdftk.png": 48,
+            "icons/128x128/gpdftk.png": 128,
+            "icons/256x256/gpdftk.png": 256,
+        }
+        sources = list((root / "icons" / "operations").glob("*.svg"))
+        self.assertEqual(len(sources), 16)
+        self.assertTrue((root / "icons" / "gpdftk.svg").is_file())
+        for source in sources:
+            expected[f"imagenes/{source.stem}.png"] = 32
+        for resource, size in expected.items():
+            with self.subTest(resource=resource):
+                data = (root / resource).read_bytes()
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                dimensions = (
+                    int.from_bytes(data[16:20], "big"),
+                    int.from_bytes(data[20:24], "big"),
+                )
+                self.assertEqual(dimensions, (size, size))
 
 
 if __name__ == "__main__":

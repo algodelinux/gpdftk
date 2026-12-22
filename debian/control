@@ -17,5 +17,5 @@ Description: interfaz gráfica en español para PDFtk
  encriptar, desencriptar, reparar y rotar páginas de documentos PDF, así como
  ajustar permisos y añadir marcas de agua.
  .
- Esta versión está migrada a Python y Tkinter y conserva el diseño y los
- iconos de la aplicación Gambas original.
+ Esta versión está migrada a Python y Tkinter, conserva la distribución de
+ la aplicación Gambas original e incorpora un diseño y unos iconos renovados.

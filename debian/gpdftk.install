@@ -2,5 +2,8 @@ gpdftk/*.py usr/lib/gpdftk/gpdftk/
 imagenes/* usr/lib/gpdftk/imagenes/
 gpdftk.png usr/lib/gpdftk/
 gpdftk.png usr/share/icons/hicolor/48x48/apps/
+icons/gpdftk.svg usr/share/icons/hicolor/scalable/apps/
+icons/128x128/gpdftk.png usr/share/icons/hicolor/128x128/apps/
+icons/256x256/gpdftk.png usr/share/icons/hicolor/256x256/apps/
 run_gpdftk.py usr/lib/gpdftk/
 debian/gpdftk.desktop usr/share/applications/

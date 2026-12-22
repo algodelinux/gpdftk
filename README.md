@@ -1,6 +1,8 @@
 # gpdftk
 
-Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite trabajar con documentos PDF desde una ventana compacta y moderna, manteniendo los textos y los iconos de la aplicación Gambas original.
+![Logotipo de gpdftk](gpdftk.png)
+
+Interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite trabajar con documentos PDF desde una ventana compacta y moderna, con un logotipo y una familia de iconos renovados.
 
 La versión actual está migrada a **Python y Tkinter** y se distribuye bajo **GPL-3.0 o posterior**.
 
@@ -23,7 +25,7 @@ sudo apt install gpdftk
 También puede instalar un paquete descargado:
 
 ```bash
-sudo apt install ./gpdftk_0.0.37+repack-0ubuntu1_all.deb
+sudo apt install ./gpdftk_0.0.37+repack-0ubuntu2_all.deb
 ```
 
 El paquete instala `/usr/bin/gpdftk`, una entrada en el menú de aplicaciones, el manual de usuario y una página de manual. Declara como dependencias Python 3.10 o posterior, `python3-tk` y `pdftk-java | pdftk`.
@@ -44,6 +46,8 @@ La ventana principal incluye:
 - Encriptar y desencriptar documentos.
 - Añadir marcas de agua.
 - Cambiar la orientación de páginas.
+
+Pulse **Manual** o use **Alt+M** para consultar la guía dentro de la aplicación, sin necesidad de conexión.
 
 Las operaciones las realiza PDFtk. La interfaz valida los datos, muestra sus errores y solo confirma el proceso cuando termina correctamente.
 
@@ -80,18 +84,21 @@ Los artefactos se generan sin firma. El firmado y la subida se realizan después
 python3 -m unittest discover -s tests -v
 ```
 
-Las 28 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk.
+Las 34 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk.
 
 ## Estructura
 
 - `gpdftk/pdf.py`: construcción, validación y ejecución de comandos PDFtk.
 - `gpdftk/ui.py`: ventana principal, diálogos y recursos gráficos.
 - `gpdftk/palette.py`: paleta de colores de la interfaz.
+- `gpdftk/manual.py`: carga y formato del manual integrado.
 - `run_gpdftk.py`: lanzador directo y punto de entrada instalado.
 - `docs/manual-usuario.md`: manual completo en español.
+- `icons/`: logotipo y iconos SVG editables, además de `render.sh` para regenerar los PNG.
+- `imagenes/`: iconos PNG de 32×32 utilizados por la interfaz.
+- `gpdftk.png`: logotipo de 48×48 utilizado por la aplicación.
 - `debian/`: empaquetado para Noble y Jammy.
 - `tests/`: pruebas unitarias.
-- `imagenes/` y `gpdftk.png`: recursos originales sin modificaciones.
 - Archivos `.class`, `.form`, `.module` y `gpdftk.gambas`: versión Gambas original conservada como referencia.
 
 ## Licencia y créditos

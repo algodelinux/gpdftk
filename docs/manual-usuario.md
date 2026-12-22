@@ -4,7 +4,7 @@
 
 gpdftk es una interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite realizar operaciones habituales sobre documentos PDF sin escribir comandos en una terminal.
 
-Esta versión está migrada a Python y Tkinter. Conserva la distribución de operaciones, los textos y los iconos de la aplicación Gambas original, creada por Esteban M. Navas Martín, y presenta botones compactos con una paleta de colores moderna.
+Esta versión está migrada a Python y Tkinter. Conserva la distribución de operaciones y los textos de la aplicación Gambas original, creada por Esteban M. Navas Martín, y presenta botones compactos, una paleta de colores moderna y una familia de iconos renovada.
 
 ## 2. Requisitos
 
@@ -32,7 +32,7 @@ sudo apt install gpdftk
 Descargue el paquete y, desde el directorio que lo contiene, ejecute:
 
 ```bash
-sudo apt install ./gpdftk_0.0.37+repack-0ubuntu1_all.deb
+sudo apt install ./gpdftk_0.0.37+repack-0ubuntu2_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
@@ -59,7 +59,9 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Acerca de** y **Salir**.
+La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Manual**, **Acerca de** y **Salir**.
+
+Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
 Para realizar una operación:
 

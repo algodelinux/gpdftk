@@ -6,6 +6,7 @@ from tkinter import filedialog, messagebox
 from typing import Callable, Sequence
 
 from . import __version__
+from . import manual
 from . import palette
 from . import pdf
 from .pdf import PdfTk, PdfTkError
@@ -852,6 +853,59 @@ class PermissionsDialog(PdfDialog):
         return pdf.permissions_command(source, destination, selected)
 
 
+class ManualDialog(ModalDialog):
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        super().__init__(master, app, "Manual de usuario")
+        self.resizable(True, True)
+        self.minsize(640, 400)
+        center_window(self, 800, 600)
+
+    def build(self) -> None:
+        container = tk.Frame(self, padx=12, pady=12)
+        container.pack(fill="both", expand=True)
+        buttons = tk.Frame(container)
+        buttons.pack(side="bottom", fill="x", pady=(10, 0))
+        text_frame = tk.Frame(container, relief="sunken", borderwidth=1)
+        text_frame.pack(fill="both", expand=True)
+        self.manual_text = tk.Text(
+            text_frame,
+            wrap="word",
+            width=88,
+            height=32,
+            relief="flat",
+            padx=16,
+            pady=16,
+            cursor="arrow",
+        )
+        scrollbar = tk.Scrollbar(text_frame, command=self.manual_text.yview)
+        self.manual_text.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        self.manual_text.pack(side="left", fill="both", expand=True)
+        try:
+            content = manual.load_manual()
+        except OSError as error:
+            content = f"# Error al abrir el manual\n\n{error}"
+        for tag, text in manual.manual_blocks(content):
+            self.manual_text.insert("end", text, tag)
+        self.manual_text.tag_configure("h1", font=("Sans", 18, "bold"), foreground=palette.PRIMARY, spacing3=12)
+        self.manual_text.tag_configure("h2", font=("Sans", 14, "bold"), foreground=palette.PRIMARY, spacing3=9)
+        self.manual_text.tag_configure("h3", font=("Sans", 12, "bold"), foreground=palette.PRIMARY, spacing3=7)
+        self.manual_text.tag_configure("body", font=("Sans", 10), foreground=palette.TEXT, spacing3=6)
+        self.manual_text.tag_configure("bullet", font=("Sans", 10), foreground=palette.TEXT, lmargin1=18, lmargin2=18, spacing3=4)
+        self.manual_text.tag_configure("code", font=("Monospace", 9), background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12)
+        self.manual_text.tag_configure("note", font=("Sans", 10), foreground=palette.MUTED, background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12, spacing3=6)
+        self.manual_text.configure(state="disabled")
+        tk.Button(
+            buttons,
+            text="Cerrar",
+            image=self.images.load("Exit.png"),
+            compound="left",
+            command=self.destroy,
+            default="active",
+        ).pack(side="right")
+        self.bind("<Escape>", lambda event: self.destroy())
+
+
 class AboutDialog(ModalDialog):
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
@@ -905,7 +959,7 @@ class AboutDialog(ModalDialog):
             ("Aplicación original creada con Gambas 1.9.49 bajo LinEx 2006\n", "center"),
             ("Compilada en Gambas 2.7 en Debian Lenny\n\n", "center"),
             ("Versión migrada a Python con Tkinter\n", "heading"),
-            ("Textos e iconos originales, con un diseño compacto actualizado.\n", "center"),
+            ("Textos originales, con iconos renovados y diseño compacto actualizado.\n", "center"),
         )
         for text, tag in blocks:
             self.credits.insert("end", text, tag)
@@ -963,28 +1017,36 @@ class MainWindow(tk.Tk):
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
-        bottom.columnconfigure(3, weight=1)
+        bottom.columnconfigure(4, weight=1)
         tk.Button(
             bottom,
             text="Acerca de",
             image=self.images.load("acercade.png"),
             compound="left",
-            underline=0,
             command=lambda: self.open_dialog(AboutDialog),
             padx=12,
             pady=6,
         ).grid(row=0, column=1, padx=5)
         tk.Button(
             bottom,
-            text="Salir",
-            image=self.images.load("Exit.png"),
+            text="Manual",
+            image=self.images.load("manual.png"),
             compound="left",
-            underline=0,
-            command=self.destroy,
+            command=lambda: self.open_dialog(ManualDialog),
             padx=12,
             pady=6,
         ).grid(row=0, column=2, padx=5)
+        tk.Button(
+            bottom,
+            text="Salir",
+            image=self.images.load("Exit.png"),
+            compound="left",
+            command=self.destroy,
+            padx=12,
+            pady=6,
+        ).grid(row=0, column=3, padx=5)
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
+        self.bind("<Alt-m>", lambda event: self.open_dialog(ManualDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())
         apply_theme(self)
         self.update_idletasks()
