@@ -185,6 +185,36 @@ class CommandTests(unittest.TestCase):
             ["origen.pdf", "background", "marca.pdf", "output", "salida.pdf"],
         )
 
+    def test_metadata_command_and_info(self) -> None:
+        info = pdf.metadata_info(
+            {
+                "title": "  Informe anual  ",
+                "author": "Ana",
+                "subject": "",
+                "keywords": "informe, 2026",
+            }
+        )
+        self.assertEqual(
+            info,
+            "InfoBegin\n"
+            "InfoKey: Title\n"
+            "InfoValue: Informe anual\n"
+            "InfoKey: Author\n"
+            "InfoValue: Ana\n"
+            "InfoKey: Subject\n"
+            "InfoValue: \n"
+            "InfoKey: Keywords\n"
+            "InfoValue: informe, 2026\n",
+        )
+        self.assertEqual(
+            pdf.metadata_command("origen.pdf", "salida.pdf", "/tmp/info.txt"),
+            ["origen.pdf", "update_info", "/tmp/info.txt", "output", "salida.pdf"],
+        )
+
+    def test_metadata_info_rejects_multiline_values(self) -> None:
+        with self.assertRaisesRegex(ValueError, "saltos de línea"):
+            pdf.metadata_info({"title": "Primera\nSegunda"})
+
     def test_source_and_destination_are_required(self) -> None:
         with self.assertRaises(ValueError):
             pdf.repair_command("", "salida.pdf")
@@ -237,6 +267,44 @@ class PdfTkTests(unittest.TestCase):
                 pdf.PdfTk().page_count("origen.pdf")
 
 
+    def test_read_metadata_extracts_supported_fields(self) -> None:
+        completed = subprocess.CompletedProcess(
+            [],
+            0,
+            "InfoBegin\n"
+            "InfoKey: Title\n"
+            "InfoValue: Informe\n"
+            "InfoKey: Author\n"
+            "InfoValue: Ana\n"
+            "InfoKey: Creator\n"
+            "InfoValue: Ignore este campo\n"
+            "InfoKey: Keywords\n"
+            "InfoValue: pdf, informe\n"
+            "NumberOfPages: 2\n",
+            "",
+        )
+        with mock.patch.object(pdf.PdfTk, "run", return_value=completed) as run:
+            values = pdf.PdfTk().read_metadata("origen.pdf")
+        self.assertEqual(
+            values,
+            {
+                "title": "Informe",
+                "author": "Ana",
+                "subject": "",
+                "keywords": "pdf, informe",
+            },
+        )
+        run.assert_called_once_with(["origen.pdf", "dump_data", "output", "-"])
+
+    def test_read_metadata_returns_empty_fields_when_info_is_missing(self) -> None:
+        completed = subprocess.CompletedProcess([], 0, "NumberOfPages: 2\n", "")
+        with mock.patch.object(pdf.PdfTk, "run", return_value=completed):
+            self.assertEqual(
+                pdf.PdfTk().read_metadata("origen.pdf"),
+                {"title": "", "author": "", "subject": "", "keywords": ""},
+            )
+
+
 class ResourceTests(unittest.TestCase):
     def test_original_resources_are_available(self) -> None:
         root = Path(__file__).resolve().parent.parent
@@ -258,6 +326,7 @@ class ResourceTests(unittest.TestCase):
             "imagenes/kwikdisk.png",
             "imagenes/mail.png",
             "imagenes/manual.png",
+            "imagenes/metadata.png",
             "imagenes/unlock.png",
             "imagenes/view_orientation.png",
             "imagenes/view_right.png",
@@ -276,7 +345,7 @@ class ResourceTests(unittest.TestCase):
             "icons/256x256/gpdftk.png": 256,
         }
         sources = list((root / "icons" / "operations").glob("*.svg"))
-        self.assertEqual(len(sources), 16)
+        self.assertEqual(len(sources), 17)
         self.assertTrue((root / "icons" / "gpdftk.svg").is_file())
         for source in sources:
             expected[f"imagenes/{source.stem}.png"] = 32

@@ -4,6 +4,7 @@ gpdftk (0.0.37+repack-0ubuntu2) noble; urgency=medium
   * Add an integrated user manual reader.
   * Install scalable, 128px and 256px desktop icons.
   * Add interface and manual screenshots to the README.
+  * Add PDF metadata editing.
 
  -- Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>  Tue, 22 Dec 2026 19:58:05 +0000
 

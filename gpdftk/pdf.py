@@ -3,7 +3,7 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 
 class PdfTkError(RuntimeError):
@@ -21,6 +21,13 @@ ALLOWED_PERMISSIONS = frozenset(
         "FillIn",
         "AllFeatures",
     }
+)
+
+METADATA_FIELDS = (
+    ("title", "Title"),
+    ("author", "Author"),
+    ("subject", "Subject"),
+    ("keywords", "Keywords"),
 )
 
 
@@ -68,6 +75,22 @@ def _bounded_page_range(
 def default_destination(source: str, suffix: str) -> str:
     path = Path(source)
     return str(path.with_name(f"{path.stem}{suffix}"))
+
+
+def metadata_info(metadata: Mapping[str, str]) -> str:
+    lines = ["InfoBegin"]
+    for field, key in METADATA_FIELDS:
+        value = str(metadata.get(field, "")).strip()
+        if "\n" in value or "\r" in value:
+            raise ValueError("Los metadatos no pueden contener saltos de línea.")
+        lines.extend((f"InfoKey: {key}", f"InfoValue: {value}"))
+    return "\n".join(lines) + "\n"
+
+
+def metadata_command(source: str, destination: str, info_file: str) -> list[str]:
+    source, destination = _source_and_destination(source, destination)
+    info_file = _required(info_file, "Debe preparar el archivo de metadatos.")
+    return [source, "update_info", info_file, "output", destination]
 
 
 def compress_command(source: str, destination: str) -> list[str]:
@@ -256,3 +279,18 @@ class PdfTk:
                 except ValueError as error:
                     raise PdfTkError("PDFtk devolvió un número de páginas no válido.") from error
         raise PdfTkError("No se pudo obtener el número de páginas del documento.")
+
+    def read_metadata(self, source: str) -> dict[str, str]:
+        source = _required(source, "Debe seleccionar el archivo PDF de origen.")
+        result = self.run([source, "dump_data", "output", "-"])
+        values = {field: "" for field, _ in METADATA_FIELDS}
+        fields = {key: field for field, key in METADATA_FIELDS}
+        current_field: str | None = None
+        for line in result.stdout.splitlines():
+            if line.startswith("InfoKey:"):
+                key = line.split(":", 1)[1].strip()
+                current_field = fields.get(key)
+            elif line.startswith("InfoValue:") and current_field is not None:
+                values[current_field] = line.split(":", 1)[1].lstrip()
+                current_field = None
+        return values

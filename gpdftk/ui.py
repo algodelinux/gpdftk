@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tempfile
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
@@ -376,6 +377,9 @@ class PdfDialog(ModalDialog):
     def working_directory(self, source: str, destination: str) -> str | None:
         return None
 
+    def cleanup(self) -> None:
+        pass
+
     def run_command(self, command: Sequence[str], cwd: str | None = None) -> None:
         self.action_button.configure(state="disabled")
         self.configure(cursor="watch")
@@ -399,6 +403,8 @@ class PdfDialog(ModalDialog):
         except (OSError, ValueError, PdfTkError) as error:
             messagebox.showerror("gpdftk", str(error), parent=self)
             return
+        finally:
+            self.cleanup()
         messagebox.showinfo("gpdftk", "Proceso concluido.", parent=self)
         self.destroy()
 
@@ -853,6 +859,119 @@ class PermissionsDialog(PdfDialog):
         return pdf.permissions_command(source, destination, selected)
 
 
+class MetadataDialog(PdfDialog):
+    dialog_title = "Editar metadatos de un archivo PDF"
+    source_title = "Seleccione el archivo PDF cuyos metadatos desea editar"
+    destination_suffix = "_metadatos.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF cuyos metadatos desea editar."
+    action_text = "Guardar"
+    action_icon = "metadata.png"
+    field_labels = {
+        "title": "Título:",
+        "author": "Autor:",
+        "subject": "Asunto:",
+        "keywords": "Palabras clave:",
+    }
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.metadata_vars = {
+            field: tk.StringVar(master)
+            for field, _ in pdf.METADATA_FIELDS
+        }
+        self.metadata_source = ""
+        self.info_path: Path | None = None
+        super().__init__(master, app)
+
+    def build_file_panel(self, parent: tk.Frame) -> None:
+        super().build_file_panel(parent)
+        self.source_entry.configure(state="readonly")
+
+    def build_options(self, parent: tk.Frame) -> None:
+        frame = tk.LabelFrame(parent, text="Metadatos del documento", padx=10, pady=10)
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(1, weight=1)
+        for row, (field, _) in enumerate(pdf.METADATA_FIELDS):
+            tk.Label(frame, text=self.field_labels[field], anchor="w").grid(
+                row=row,
+                column=0,
+                padx=5,
+                pady=5,
+                sticky="w",
+            )
+            tk.Entry(frame, textvariable=self.metadata_vars[field], width=52).grid(
+                row=row,
+                column=1,
+                padx=5,
+                pady=5,
+                sticky="ew",
+            )
+
+    def choose_source(self) -> None:
+        source = filedialog.askopenfilename(
+            parent=self,
+            title=self.source_title,
+            filetypes=PDF_FILETYPES,
+        )
+        if not source:
+            return
+        try:
+            values = self.app.pdf.read_metadata(source)
+        except (OSError, ValueError, PdfTkError) as error:
+            messagebox.showerror(
+                "gpdftk",
+                f"No se pudieron leer los metadatos:\n{error}",
+                parent=self,
+            )
+            return
+        self.metadata_source = source
+        self.source.set(source)
+        self.destination.set(self.default_destination(source))
+        for field, variable in self.metadata_vars.items():
+            variable.set(values.get(field, ""))
+
+    def validate(self) -> tuple[str, str] | None:
+        paths = super().validate()
+        if paths is None:
+            return None
+        if self.metadata_source != paths[0]:
+            messagebox.showerror(
+                "gpdftk",
+                "Seleccione el PDF con el botón de carpeta para cargar sus metadatos.",
+                parent=self,
+            )
+            return None
+        return paths
+
+    def prepare(self, source: str, destination: str) -> None:
+        values = {
+            field: variable.get()
+            for field, variable in self.metadata_vars.items()
+        }
+        content = pdf.metadata_info(values)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix="gpdftk-metadata-",
+            suffix=".txt",
+            delete=False,
+        ) as info_file:
+            self.info_path = Path(info_file.name)
+            info_file.write(content)
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        if self.info_path is None:
+            raise ValueError("No se pudo preparar el archivo de metadatos.")
+        return pdf.metadata_command(source, destination, str(self.info_path))
+
+    def cleanup(self) -> None:
+        path, self.info_path = self.info_path, None
+        if path is not None:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
 class ManualDialog(ModalDialog):
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
         super().__init__(master, app, "Manual de usuario")
@@ -1017,7 +1136,7 @@ class MainWindow(tk.Tk):
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
-        bottom.columnconfigure(4, weight=1)
+        bottom.columnconfigure(5, weight=1)
         tk.Button(
             bottom,
             text="Acerca de",
@@ -1029,13 +1148,22 @@ class MainWindow(tk.Tk):
         ).grid(row=0, column=1, padx=5)
         tk.Button(
             bottom,
+            text="Metadatos",
+            image=self.images.load("metadata.png"),
+            compound="left",
+            command=lambda: self.open_dialog(MetadataDialog),
+            padx=12,
+            pady=6,
+        ).grid(row=0, column=2, padx=5)
+        tk.Button(
+            bottom,
             text="Manual",
             image=self.images.load("manual.png"),
             compound="left",
             command=lambda: self.open_dialog(ManualDialog),
             padx=12,
             pady=6,
-        ).grid(row=0, column=2, padx=5)
+        ).grid(row=0, column=3, padx=5)
         tk.Button(
             bottom,
             text="Salir",
@@ -1044,7 +1172,7 @@ class MainWindow(tk.Tk):
             command=self.destroy,
             padx=12,
             pady=6,
-        ).grid(row=0, column=3, padx=5)
+        ).grid(row=0, column=4, padx=5)
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
         self.bind("<Alt-m>", lambda event: self.open_dialog(ManualDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())

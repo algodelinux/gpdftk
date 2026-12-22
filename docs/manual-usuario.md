@@ -59,7 +59,7 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Manual**, **Acerca de** y **Salir**.
+La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Acerca de**, **Metadatos**, **Manual** y **Salir**.
 
 Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
@@ -212,6 +212,20 @@ Cambia la rotación de un intervalo sin alterar el resto del documento.
 - Destino predeterminado: `nombre_modificado.pdf`.
 
 La operación ajusta la rotación indicada en la estructura del PDF; los visores deben respetarla al mostrar o imprimir las páginas.
+
+### 5.13. Editar metadatos
+
+Permite consultar y modificar el título, el autor, el asunto y las palabras clave del documento mediante `dump_data` y `update_info` de PDFtk.
+
+1. Pulse **Metadatos** en la parte inferior de la ventana principal.
+2. Seleccione el PDF con el botón de carpeta. La aplicación leerá y mostrará sus metadatos actuales.
+3. Modifique los campos que necesite. Puede dejar un campo vacío para borrar su valor.
+4. Revise el destino y pulse **Guardar**.
+
+- Destino predeterminado: `nombre_metadatos.pdf`.
+- El selector de origen es de solo lectura para garantizar que los campos corresponden al documento seleccionado.
+- Los valores se escriben en una sola línea; no se admiten saltos de línea.
+- Si PDFtk no puede leer el documento, se muestra el error y no se modifica el original.
 
 ## 6. Acerca de
 
