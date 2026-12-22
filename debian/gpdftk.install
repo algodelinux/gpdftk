@@ -10,3 +10,4 @@ debian/gpdftk.desktop usr/share/applications/
 gpdftk.png usr/share/doc/gpdftk/
 docs/capturas/interfaz.png usr/share/doc/gpdftk/docs/capturas/
 docs/capturas/manual.png usr/share/doc/gpdftk/docs/capturas/
+docs/capturas/uso-intercalar.gif usr/share/doc/gpdftk/docs/capturas/

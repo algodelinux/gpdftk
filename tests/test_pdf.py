@@ -376,6 +376,7 @@ class ResourceTests(unittest.TestCase):
             "docs/manual-usuario.md",
             "docs/capturas/interfaz.png",
             "docs/capturas/manual.png",
+            "docs/capturas/uso-intercalar.gif",
             "imagenes/acercade.png",
             "imagenes/ark_extract.png",
             "imagenes/ark.png",

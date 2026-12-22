@@ -12,6 +12,10 @@ La versión actual está migrada a **Python y Tkinter** y se distribuye bajo **G
 
 ![Ventana principal de gpdftk](docs/capturas/interfaz.png)
 
+### Animación: intercalar páginas
+
+![Animación que muestra cómo intercalar páginas impares y pares](docs/capturas/uso-intercalar.gif)
+
 ### Manual integrado
 
 ![Manual de usuario integrado de gpdftk](docs/capturas/manual.png)
