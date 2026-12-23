@@ -1,10 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: gpdftk
 Source: https://github.com/algodelinux/gpdftk
-Files-Excluded: gpdftk.gambas
-Comment: The upstream repository contains a compiled Gambas executable. It is
- excluded from the repacked orig tarball because it is not needed to build the
- Python version and cannot be audited as source code.
 
 Files: *
 Copyright: 2007-2012 Esteban M. Navas Martín

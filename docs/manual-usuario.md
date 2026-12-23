@@ -30,10 +30,14 @@ sudo apt install gpdftk
 
 ### Desde un archivo `.deb`
 
-Descargue el paquete y, desde el directorio que lo contiene, ejecute:
+Descargue el paquete correspondiente a su versión de Ubuntu y, desde el directorio que lo contiene, ejecute:
 
 ```bash
-sudo apt install ./gpdftk_0.5+repack-0ubuntu2_all.deb
+# Ubuntu 24.04 Noble
+sudo apt install ./gpdftk_0.5-0ubuntu3~noble_all.deb
+
+# Ubuntu 22.04 Jammy
+sudo apt install ./gpdftk_0.5-0ubuntu3~jammy_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
