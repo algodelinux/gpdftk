@@ -33,6 +33,15 @@ def center_window(
     window.geometry(f"{width}x{height}+{x}+{y}")
 
 
+def hide_hidden_files(window: tk.Tk) -> None:
+    if window.tk.call("tk", "windowingsystem") != "x11":
+        return
+    tk_library = Path(str(window.tk.call("set", "tk_library")))
+    window.tk.call("source", str(tk_library / "tkfbox.tcl"))
+    window.tk.call("set", "::tk::dialog::file::showHiddenVar", "0")
+    window.tk.call("set", "::tk::dialog::file::showHiddenBtn", "0")
+
+
 class Images:
     def __init__(self) -> None:
         self._images: dict[str, tk.PhotoImage] = {}
@@ -1288,10 +1297,11 @@ class ManualDialog(ModalDialog):
         self.manual_text.tag_configure("h1", font=("Sans", 18, "bold"), foreground=palette.PRIMARY, spacing3=12)
         self.manual_text.tag_configure("h2", font=("Sans", 14, "bold"), foreground=palette.PRIMARY, spacing3=9)
         self.manual_text.tag_configure("h3", font=("Sans", 12, "bold"), foreground=palette.PRIMARY, spacing3=7)
-        self.manual_text.tag_configure("body", font=("Sans", 10), foreground=palette.TEXT, spacing3=6)
-        self.manual_text.tag_configure("bullet", font=("Sans", 10), foreground=palette.TEXT, lmargin1=18, lmargin2=18, spacing3=4)
+        self.manual_text.tag_configure("blank", font=("Sans", 2), spacing3=0)
+        self.manual_text.tag_configure("body", font=("Sans", 10), foreground=palette.TEXT, spacing3=3)
+        self.manual_text.tag_configure("bullet", font=("Sans", 10), foreground=palette.TEXT, lmargin1=18, lmargin2=18, spacing3=2)
         self.manual_text.tag_configure("code", font=("Monospace", 9), background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12)
-        self.manual_text.tag_configure("note", font=("Sans", 10), foreground=palette.MUTED, background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12, spacing3=6)
+        self.manual_text.tag_configure("note", font=("Sans", 10), foreground=palette.MUTED, background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12, spacing3=3)
         self.manual_text.configure(state="disabled")
         tk.Button(
             buttons,
@@ -1378,6 +1388,7 @@ class AboutDialog(ModalDialog):
 class MainWindow(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
+        hide_hidden_files(self)
         self.images = Images()
         self.pdf = PdfTk()
         self.title(f"gpdftk v{__version__} - GUI para PDF Toolkit")

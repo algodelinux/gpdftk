@@ -33,7 +33,7 @@ sudo apt install gpdftk
 Descargue el paquete y, desde el directorio que lo contiene, ejecute:
 
 ```bash
-sudo apt install ./gpdftk_0.5+repack-0ubuntu1_all.deb
+sudo apt install ./gpdftk_0.5+repack-0ubuntu2_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
@@ -75,7 +75,7 @@ Para realizar una operación:
 
 La aplicación no confirma el éxito si PDFtk termina con un error. En ese caso muestra el detalle devuelto por PDFtk y mantiene el diálogo abierto para que pueda corregir los datos.
 
-Como medida de protección, el destino debe ser diferente del archivo de origen.
+Como medida de protección, el destino debe ser diferente del archivo de origen. Los selectores no muestran archivos ni directorios ocultos cuyo nombre comience por punto.
 
 ## 5. Operaciones
 

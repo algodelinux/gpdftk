@@ -49,7 +49,7 @@ def manual_blocks(content: str) -> list[tuple[str, str]]:
             blocks.append((f"h{level}", f"{clean_inline(heading.group(2))}\n\n"))
             continue
         if not line.strip():
-            blocks.append(("body", "\n"))
+            blocks.append(("blank", "\n"))
             continue
         tag = "body"
         if line.startswith("- "):
