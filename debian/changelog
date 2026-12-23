@@ -1,4 +1,4 @@
-gpdftk (0.0.37+repack-0ubuntu2) noble; urgency=medium
+gpdftk (0.5+repack-0ubuntu1) noble; urgency=medium
 
   * Add a modern vector logo and consistent operation icons.
   * Add an integrated user manual reader.
@@ -10,7 +10,7 @@ gpdftk (0.0.37+repack-0ubuntu2) noble; urgency=medium
   * Add custom headers and footers with date and filename placeholders.
   * Add an animated guide for interleaving PDF pages.
 
- -- Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>  Tue, 22 Dec 2026 19:58:05 +0000
+ -- Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>  Wed, 23 Dec 2026 05:41:11 +0000
 
 gpdftk (0.0.37+repack-0ubuntu1) noble; urgency=medium
 
