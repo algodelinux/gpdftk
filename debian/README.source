@@ -1,6 +1,6 @@
 # Empaquetado de gpdftk
 
-El paquete usa debhelper con compatibilidad 13 y formato fuente `3.0 (quilt)`. La versión upstream de empaquetado es `0.5+repack`: el tarball original excluye `gpdftk.gambas`, un ejecutable Gambas compilado que no es necesario para construir ni ejecutar la versión Python. Las fuentes Gambas `.class`, `.form` y `.module` se conservan como referencia.
+El paquete usa debhelper con compatibilidad 13 y formato fuente `3.0 (quilt)`. La versión de empaquetado se mantiene como `0.5+repack` por compatibilidad con las publicaciones anteriores; los archivos Gambas ya no forman parte del proyecto y no se excluyen del tarball original.
 
 ## Dependencias de construcción
 
@@ -14,7 +14,7 @@ Los PNG ya están incluidos y no hace falta renderizarlos para construir. Para e
 
 ## Construir para Noble
 
-Desde una revisión que ya contenga estos ficheros, generar el tarball original en el directorio padre. `.gitattributes` excluye automáticamente `debian/` y `gpdftk.gambas`:
+Desde una revisión que ya contenga estos ficheros, generar el tarball original en el directorio padre. `.gitattributes` excluye automáticamente `debian/`:
 
 ```bash
 git archive --format=tar.gz \
@@ -42,10 +42,10 @@ Se mantiene la misma versión en Noble y Jammy porque son destinos independiente
 ## Revisar e instalar el binario
 
 ```bash
-dpkg-deb -I ../gpdftk_0.5+repack-0ubuntu2_all.deb
-dpkg-deb -c ../gpdftk_0.5+repack-0ubuntu2_all.deb
-lintian ../gpdftk_0.5+repack-0ubuntu2_all.deb
-sudo apt install ../gpdftk_0.5+repack-0ubuntu2_all.deb
+dpkg-deb -I ../gpdftk_0.5+repack-0ubuntu3_all.deb
+dpkg-deb -c ../gpdftk_0.5+repack-0ubuntu3_all.deb
+lintian ../gpdftk_0.5+repack-0ubuntu3_all.deb
+sudo apt install ../gpdftk_0.5+repack-0ubuntu3_all.deb
 ```
 
 Para desinstalar:
@@ -60,9 +60,9 @@ Antes de firmar, comprobad que el nombre y el correo de `debian/control` y `debi
 
 ```bash
 dpkg-buildpackage -S -sa -us -uc
-lintian --profile ubuntu ../gpdftk_0.5+repack-0ubuntu2_source.changes
-debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5+repack-0ubuntu2_source.changes
-dput ppa:PROPIETARIO/PPA ../gpdftk_0.5+repack-0ubuntu2_source.changes
+lintian --profile ubuntu ../gpdftk_0.5+repack-0ubuntu3_source.changes
+debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5+repack-0ubuntu3_source.changes
+dput ppa:PROPIETARIO/PPA ../gpdftk_0.5+repack-0ubuntu3_source.changes
 ```
 
 Sustituid `ID_DE_LA_CLAVE`, `PROPIETARIO` y `PPA` por los valores correspondientes. El paquete declara `pdftk-java | pdftk`; en Ubuntu puede ser necesario tener habilitado el componente `universe` para instalar `pdftk-java`.

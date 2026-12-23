@@ -13,10 +13,10 @@ class ReleaseTests(unittest.TestCase):
     def test_version_is_consistent_across_release_files(self) -> None:
         self.assertEqual(__version__, "0.5")
         changelog = (self.root / "debian" / "changelog").read_text(encoding="utf-8")
-        self.assertRegex(changelog, r"\Agpdftk \(0\.5\+repack-0ubuntu2\) (noble|jammy);")
+        self.assertRegex(changelog, r"\Agpdftk \(0\.5\+repack-0ubuntu3\) (noble|jammy);")
         man_page = (self.root / "debian" / "gpdftk.1").read_text(encoding="utf-8")
         self.assertIn('"gpdftk 0.5"', man_page)
-        package = "gpdftk_0.5+repack-0ubuntu2_all.deb"
+        package = "gpdftk_0.5+repack-0ubuntu3_all.deb"
         self.assertIn(package, (self.root / "README.md").read_text(encoding="utf-8"))
         self.assertIn(
             package,

@@ -39,7 +39,7 @@ sudo apt install gpdftk
 También puede instalar un paquete descargado:
 
 ```bash
-sudo apt install ./gpdftk_0.5+repack-0ubuntu2_all.deb
+sudo apt install ./gpdftk_0.5+repack-0ubuntu3_all.deb
 ```
 
 El paquete instala `/usr/bin/gpdftk`, una entrada en el menú de aplicaciones, el manual de usuario y una página de manual. Declara como dependencias Python 3.10 o posterior, `python3-tk` y `pdftk-java | pdftk`.
@@ -119,7 +119,6 @@ Las 54 pruebas unitarias no necesitan pantalla gráfica ni una instalación de P
 - `gpdftk.png`: logotipo de 48×48 utilizado por la aplicación.
 - `debian/`: empaquetado para Noble y Jammy.
 - `tests/`: pruebas unitarias.
-- Archivos `.class`, `.form`, `.module` y `gpdftk.gambas`: versión Gambas original conservada como referencia.
 
 ## Licencia y créditos
 

@@ -1,3 +1,10 @@
+gpdftk (0.5+repack-0ubuntu3) noble; urgency=medium
+
+  * Remove unused Gambas source files and the compiled Gambas executable.
+  * Update source packaging now that no upstream files are excluded.
+
+ -- Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>  Wed, 23 Dec 2026 05:58:30 +0000
+
 gpdftk (0.5+repack-0ubuntu2) noble; urgency=medium
 
   * Hide hidden files and directories in file choosers.
