@@ -39,7 +39,7 @@ sudo apt install gpdftk
 También puede instalar un paquete descargado:
 
 ```bash
-sudo apt install ./gpdftk_0.5+repack-0ubuntu1_all.deb
+sudo apt install ./gpdftk_0.5+repack-0ubuntu2_all.deb
 ```
 
 El paquete instala `/usr/bin/gpdftk`, una entrada en el menú de aplicaciones, el manual de usuario y una página de manual. Declara como dependencias Python 3.10 o posterior, `python3-tk` y `pdftk-java | pdftk`.
@@ -102,7 +102,7 @@ Los artefactos se generan sin firma. El firmado y la subida se realizan después
 python3 -m unittest discover -s tests -v
 ```
 
-Las 51 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk. Las de numeración, cabeceras y pies necesitan ReportLab.
+Las 54 pruebas unitarias no necesitan pantalla gráfica ni una instalación de PDFtk. Las de numeración, cabeceras y pies necesitan ReportLab.
 
 ## Estructura
 

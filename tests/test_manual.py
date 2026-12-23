@@ -52,6 +52,12 @@ class ManualTests(unittest.TestCase):
         self.assertIn(("code", "echo hola\n"), blocks)
         self.assertFalse(any("```" in text for _, text in blocks))
 
+    def test_blank_lines_use_compact_tag(self) -> None:
+        self.assertEqual(
+            manual.manual_blocks("First\n\nSecond\n"),
+            [("body", "First\n"), ("blank", "\n"), ("body", "Second\n")],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
