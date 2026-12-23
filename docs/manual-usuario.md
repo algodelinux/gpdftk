@@ -33,7 +33,7 @@ sudo apt install gpdftk
 Descargue el paquete y, desde el directorio que lo contiene, ejecute:
 
 ```bash
-sudo apt install ./gpdftk_0.5+repack-0ubuntu3_all.deb
+sudo apt install ./gpdftk_0.5-0ubuntu3_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
