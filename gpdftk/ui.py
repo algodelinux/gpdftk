@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import tempfile
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
 from typing import Callable, Sequence
 
 from . import __version__
+from . import headers
+from . import manual
+from . import numbering
 from . import palette
 from . import pdf
 from .pdf import PdfTk, PdfTkError
@@ -375,6 +379,9 @@ class PdfDialog(ModalDialog):
     def working_directory(self, source: str, destination: str) -> str | None:
         return None
 
+    def cleanup(self) -> None:
+        pass
+
     def run_command(self, command: Sequence[str], cwd: str | None = None) -> None:
         self.action_button.configure(state="disabled")
         self.configure(cursor="watch")
@@ -398,6 +405,8 @@ class PdfDialog(ModalDialog):
         except (OSError, ValueError, PdfTkError) as error:
             messagebox.showerror("gpdftk", str(error), parent=self)
             return
+        finally:
+            self.cleanup()
         messagebox.showinfo("gpdftk", "Proceso concluido.", parent=self)
         self.destroy()
 
@@ -494,6 +503,25 @@ class MergeDialog(PdfDialog):
 
     def command(self, source: str, destination: str) -> Sequence[str]:
         return pdf.merge_command(self.files, destination)
+
+
+class ShuffleDialog(MergeDialog):
+    dialog_title = "Intercalar páginas de dos archivos PDF"
+    source_title = "Seleccione los dos archivos PDF que desea intercalar"
+    source_label = "Archivos PDF (2)"
+    destination_suffix = "_intercalado.pdf"
+    empty_source_message = "Debe seleccionar exactamente dos archivos PDF para intercalar."
+    action_text = "Intercalar"
+    action_icon = "shuffle.png"
+
+    def validate(self) -> tuple[str, str] | None:
+        if len(self.files) != 2:
+            messagebox.showinfo("gpdftk", self.empty_source_message, parent=self)
+            return None
+        return super().validate()
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        return pdf.shuffle_command(self.files, destination)
 
 
 class SplitDialog(PdfDialog):
@@ -852,6 +880,430 @@ class PermissionsDialog(PdfDialog):
         return pdf.permissions_command(source, destination, selected)
 
 
+class MetadataDialog(PdfDialog):
+    dialog_title = "Editar metadatos de un archivo PDF"
+    source_title = "Seleccione el archivo PDF cuyos metadatos desea editar"
+    destination_suffix = "_metadatos.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF cuyos metadatos desea editar."
+    action_text = "Guardar"
+    action_icon = "metadata.png"
+    field_labels = {
+        "title": "Título:",
+        "author": "Autor:",
+        "subject": "Asunto:",
+        "keywords": "Palabras clave:",
+    }
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.metadata_vars = {
+            field: tk.StringVar(master)
+            for field, _ in pdf.METADATA_FIELDS
+        }
+        self.metadata_source = ""
+        self.info_path: Path | None = None
+        super().__init__(master, app)
+
+    def build_file_panel(self, parent: tk.Frame) -> None:
+        super().build_file_panel(parent)
+        self.source_entry.configure(state="readonly")
+
+    def build_options(self, parent: tk.Frame) -> None:
+        frame = tk.LabelFrame(parent, text="Metadatos del documento", padx=10, pady=10)
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(1, weight=1)
+        for row, (field, _) in enumerate(pdf.METADATA_FIELDS):
+            tk.Label(frame, text=self.field_labels[field], anchor="w").grid(
+                row=row,
+                column=0,
+                padx=5,
+                pady=5,
+                sticky="w",
+            )
+            tk.Entry(frame, textvariable=self.metadata_vars[field], width=52).grid(
+                row=row,
+                column=1,
+                padx=5,
+                pady=5,
+                sticky="ew",
+            )
+
+    def choose_source(self) -> None:
+        source = filedialog.askopenfilename(
+            parent=self,
+            title=self.source_title,
+            filetypes=PDF_FILETYPES,
+        )
+        if not source:
+            return
+        try:
+            values = self.app.pdf.read_metadata(source)
+        except (OSError, ValueError, PdfTkError) as error:
+            messagebox.showerror(
+                "gpdftk",
+                f"No se pudieron leer los metadatos:\n{error}",
+                parent=self,
+            )
+            return
+        self.metadata_source = source
+        self.source.set(source)
+        self.destination.set(self.default_destination(source))
+        for field, variable in self.metadata_vars.items():
+            variable.set(values.get(field, ""))
+
+    def validate(self) -> tuple[str, str] | None:
+        paths = super().validate()
+        if paths is None:
+            return None
+        if self.metadata_source != paths[0]:
+            messagebox.showerror(
+                "gpdftk",
+                "Seleccione el PDF con el botón de carpeta para cargar sus metadatos.",
+                parent=self,
+            )
+            return None
+        return paths
+
+    def prepare(self, source: str, destination: str) -> None:
+        values = {
+            field: variable.get()
+            for field, variable in self.metadata_vars.items()
+        }
+        content = pdf.metadata_info(values)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix="gpdftk-metadata-",
+            suffix=".txt",
+            delete=False,
+        ) as info_file:
+            self.info_path = Path(info_file.name)
+            info_file.write(content)
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        if self.info_path is None:
+            raise ValueError("No se pudo preparar el archivo de metadatos.")
+        return pdf.metadata_command(source, destination, str(self.info_path))
+
+    def cleanup(self) -> None:
+        path, self.info_path = self.info_path, None
+        if path is not None:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
+class NumberingDialog(PdfDialog):
+    dialog_title = "Numerar las páginas de un archivo PDF"
+    source_title = "Seleccione el archivo PDF que desea numerar"
+    destination_suffix = "_numerado.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF que desea numerar."
+    action_text = "Numerar"
+    action_icon = "numbering.png"
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.format = tk.StringVar(master, value="Página {page} de {total}")
+        self.start = tk.StringVar(master, value="1")
+        self.end = tk.StringVar(master)
+        self.horizontal = tk.StringVar(master, value="center")
+        self.vertical = tk.StringVar(master, value="bottom")
+        self.font_size = tk.StringVar(master, value="10")
+        self.margin = tk.StringVar(master, value="20")
+        self.color = tk.StringVar(master, value="#4F46E5")
+        self.geometries: list[pdf.PageGeometry] = []
+        self.geometry_source = ""
+        self.overlay_path: Path | None = None
+        super().__init__(master, app)
+
+    def build_file_panel(self, parent: tk.Frame) -> None:
+        super().build_file_panel(parent)
+        self.source_entry.configure(state="readonly")
+
+    def build_options(self, parent: tk.Frame) -> None:
+        numbering_frame = tk.LabelFrame(parent, text="Numeración", padx=10, pady=8)
+        numbering_frame.pack(fill="x")
+        numbering_frame.columnconfigure(1, weight=1)
+        tk.Label(numbering_frame, text="Formato:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.format, width=46).grid(
+            row=0, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(numbering_frame, text="Desde:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.start, width=8).grid(
+            row=1, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(numbering_frame, text="Hasta:").grid(row=1, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(numbering_frame, textvariable=self.end, width=8).grid(
+            row=1, column=3, padx=5, pady=4, sticky="w"
+        )
+        self.total_label = tk.Label(numbering_frame, text="")
+        self.total_label.grid(row=2, column=1, columnspan=3, padx=5, pady=4, sticky="w")
+        appearance = tk.LabelFrame(parent, text="Apariencia", padx=10, pady=8)
+        appearance.pack(fill="x", pady=(8, 0))
+        tk.Label(appearance, text="Horizontal:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("left", "Izquierda"), ("center", "Centro"), ("right", "Derecha")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.horizontal,
+            ).grid(row=0, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Vertical:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("bottom", "Pie"), ("top", "Cabecera")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.vertical,
+            ).grid(row=1, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Tamaño:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.font_size, width=6).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Margen:").grid(row=2, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.margin, width=6).grid(
+            row=2, column=3, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Color:").grid(row=3, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.color, width=10).grid(
+            row=3, column=1, padx=5, pady=4, sticky="w"
+        )
+
+    def choose_source(self) -> None:
+        source = filedialog.askopenfilename(
+            parent=self,
+            title=self.source_title,
+            filetypes=PDF_FILETYPES,
+        )
+        if not source:
+            return
+        try:
+            geometries = self.app.pdf.page_geometries(source)
+        except (OSError, ValueError, PdfTkError) as error:
+            messagebox.showerror(
+                "gpdftk",
+                f"No se pudo leer la geometría del documento:\n{error}",
+                parent=self,
+            )
+            return
+        self.geometries = geometries
+        self.geometry_source = source
+        self.source.set(source)
+        self.destination.set(self.default_destination(source))
+        self.start.set("1")
+        self.end.set(str(len(geometries)))
+        self.total_label.configure(text=f"Total: {len(geometries)} páginas")
+
+    def validate(self) -> tuple[str, str] | None:
+        paths = super().validate()
+        if paths is None:
+            return None
+        if self.geometry_source != paths[0]:
+            messagebox.showerror(
+                "gpdftk",
+                "Seleccione el PDF con el botón de carpeta para leer sus páginas.",
+                parent=self,
+            )
+            return None
+        return paths
+
+    def options(self) -> numbering.NumberingOptions:
+        try:
+            start = int(self.start.get())
+            end = int(self.end.get()) if self.end.get().strip() else None
+            font_size = int(self.font_size.get())
+            margin = int(self.margin.get())
+        except ValueError as error:
+            raise ValueError("Desde, Hasta, Tamaño y Margen deben ser números enteros.") from error
+        return numbering.NumberingOptions(
+            format=self.format.get(),
+            start=start,
+            end=end,
+            horizontal=self.horizontal.get(),
+            vertical=self.vertical.get(),
+            font_size=font_size,
+            margin=margin,
+            color=self.color.get(),
+        )
+
+    def prepare(self, source: str, destination: str) -> None:
+        options = self.options()
+        with tempfile.NamedTemporaryFile(
+            prefix="gpdftk-numbering-",
+            suffix=".pdf",
+            delete=False,
+        ) as overlay:
+            self.overlay_path = Path(overlay.name)
+        numbering.create_overlay(self.geometries, self.overlay_path, options)
+
+    def command(self, source: str, destination: str) -> Sequence[str]:
+        if self.overlay_path is None:
+            raise ValueError("No se pudo preparar el PDF de numeración.")
+        return pdf.numbering_command(source, str(self.overlay_path), destination)
+
+    def cleanup(self) -> None:
+        path, self.overlay_path = self.overlay_path, None
+        if path is not None:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
+class HeaderFooterDialog(NumberingDialog):
+    dialog_title = "Agregar cabeceras y pies de página"
+    source_title = "Seleccione el archivo PDF al que desea agregar cabeceras o pies"
+    destination_suffix = "_cabeceras_pies.pdf"
+    empty_source_message = "Debe seleccionar el archivo PDF al que desea agregar cabeceras o pies."
+    action_text = "Aplicar"
+    action_icon = "headers.png"
+
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        self.header = tk.StringVar(master)
+        self.footer = tk.StringVar(master)
+        super().__init__(master, app)
+
+    def build_options(self, parent: tk.Frame) -> None:
+        texts = tk.LabelFrame(parent, text="Textos e intervalo", padx=10, pady=8)
+        texts.pack(fill="x")
+        texts.columnconfigure(1, weight=1)
+        tk.Label(texts, text="Cabecera:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.header, width=52).grid(
+            row=0, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(texts, text="Pie:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.footer, width=52).grid(
+            row=1, column=1, columnspan=3, padx=5, pady=4, sticky="ew"
+        )
+        tk.Label(texts, text="Desde:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.start, width=8).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(texts, text="Hasta:").grid(row=2, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(texts, textvariable=self.end, width=8).grid(
+            row=2, column=3, padx=5, pady=4, sticky="w"
+        )
+        self.total_label = tk.Label(texts, text="")
+        self.total_label.grid(row=3, column=1, columnspan=3, padx=5, pady=4, sticky="w")
+        appearance = tk.LabelFrame(parent, text="Apariencia", padx=10, pady=8)
+        appearance.pack(fill="x", pady=(8, 0))
+        tk.Label(appearance, text="Horizontal:").grid(row=0, column=0, padx=5, pady=4, sticky="w")
+        for column, (value, label) in enumerate(
+            (("left", "Izquierda"), ("center", "Centro"), ("right", "Derecha")),
+            start=1,
+        ):
+            tk.Radiobutton(
+                appearance,
+                text=label,
+                value=value,
+                variable=self.horizontal,
+            ).grid(row=0, column=column, padx=5, pady=4, sticky="w")
+        tk.Label(appearance, text="Tamaño:").grid(row=1, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.font_size, width=6).grid(
+            row=1, column=1, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Margen:").grid(row=1, column=2, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.margin, width=6).grid(
+            row=1, column=3, padx=5, pady=4, sticky="w"
+        )
+        tk.Label(appearance, text="Color:").grid(row=2, column=0, padx=5, pady=4, sticky="w")
+        tk.Entry(appearance, textvariable=self.color, width=10).grid(
+            row=2, column=1, padx=5, pady=4, sticky="w"
+        )
+
+    def options(self) -> headers.HeaderFooterOptions:
+        try:
+            start = int(self.start.get())
+            end = int(self.end.get()) if self.end.get().strip() else None
+            font_size = int(self.font_size.get())
+            margin = int(self.margin.get())
+        except ValueError as error:
+            raise ValueError("Desde, Hasta, Tamaño y Margen deben ser números enteros.") from error
+        return headers.HeaderFooterOptions(
+            header=self.header.get(),
+            footer=self.footer.get(),
+            start=start,
+            end=end,
+            horizontal=self.horizontal.get(),
+            font_size=font_size,
+            margin=margin,
+            color=self.color.get(),
+        )
+
+    def prepare(self, source: str, destination: str) -> None:
+        options = self.options()
+        with tempfile.NamedTemporaryFile(
+            prefix="gpdftk-headers-",
+            suffix=".pdf",
+            delete=False,
+        ) as overlay:
+            self.overlay_path = Path(overlay.name)
+        headers.create_header_footer_overlay(
+            self.geometries,
+            self.overlay_path,
+            source,
+            options,
+        )
+
+
+class ManualDialog(ModalDialog):
+    def __init__(self, master: tk.Tk, app: MainWindow) -> None:
+        super().__init__(master, app, "Manual de usuario")
+        self.resizable(True, True)
+        self.minsize(640, 400)
+        center_window(self, 800, 600)
+
+    def build(self) -> None:
+        container = tk.Frame(self, padx=12, pady=12)
+        container.pack(fill="both", expand=True)
+        buttons = tk.Frame(container)
+        buttons.pack(side="bottom", fill="x", pady=(10, 0))
+        text_frame = tk.Frame(container, relief="sunken", borderwidth=1)
+        text_frame.pack(fill="both", expand=True)
+        self.manual_text = tk.Text(
+            text_frame,
+            wrap="word",
+            width=88,
+            height=32,
+            relief="flat",
+            padx=16,
+            pady=16,
+            cursor="arrow",
+        )
+        scrollbar = tk.Scrollbar(text_frame, command=self.manual_text.yview)
+        self.manual_text.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        self.manual_text.pack(side="left", fill="both", expand=True)
+        try:
+            content = manual.load_manual()
+        except OSError as error:
+            content = f"# Error al abrir el manual\n\n{error}"
+        for tag, text in manual.manual_blocks(content):
+            self.manual_text.insert("end", text, tag)
+        self.manual_text.tag_configure("h1", font=("Sans", 18, "bold"), foreground=palette.PRIMARY, spacing3=12)
+        self.manual_text.tag_configure("h2", font=("Sans", 14, "bold"), foreground=palette.PRIMARY, spacing3=9)
+        self.manual_text.tag_configure("h3", font=("Sans", 12, "bold"), foreground=palette.PRIMARY, spacing3=7)
+        self.manual_text.tag_configure("body", font=("Sans", 10), foreground=palette.TEXT, spacing3=6)
+        self.manual_text.tag_configure("bullet", font=("Sans", 10), foreground=palette.TEXT, lmargin1=18, lmargin2=18, spacing3=4)
+        self.manual_text.tag_configure("code", font=("Monospace", 9), background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12)
+        self.manual_text.tag_configure("note", font=("Sans", 10), foreground=palette.MUTED, background=palette.PRIMARY_LIGHT, lmargin1=12, lmargin2=12, spacing3=6)
+        self.manual_text.configure(state="disabled")
+        tk.Button(
+            buttons,
+            text="Cerrar",
+            image=self.images.load("Exit.png"),
+            compound="left",
+            command=self.destroy,
+            default="active",
+        ).pack(side="right")
+        self.bind("<Escape>", lambda event: self.destroy())
+
+
 class AboutDialog(ModalDialog):
 
     def __init__(self, master: tk.Tk, app: MainWindow) -> None:
@@ -905,7 +1357,7 @@ class AboutDialog(ModalDialog):
             ("Aplicación original creada con Gambas 1.9.49 bajo LinEx 2006\n", "center"),
             ("Compilada en Gambas 2.7 en Debian Lenny\n\n", "center"),
             ("Versión migrada a Python con Tkinter\n", "heading"),
-            ("Textos e iconos originales, con un diseño compacto actualizado.\n", "center"),
+            ("Textos originales, con iconos renovados y diseño compacto actualizado.\n", "center"),
         )
         for text, tag in blocks:
             self.credits.insert("end", text, tag)
@@ -950,6 +1402,10 @@ class MainWindow(tk.Tk):
             ("Desencriptar\narchivo PDF", "unlock.png", DecryptDialog),
             ("Añadir marca\nde agua", "mail.png", WatermarkDialog),
             ("Orientación\nde páginas", "view_orientation.png", RotateDialog),
+            ("Metadatos", "metadata.png", MetadataDialog),
+            ("Intercalar\npáginas", "shuffle.png", ShuffleDialog),
+            ("Numerar\npáginas", "numbering.png", NumberingDialog),
+            ("Cabeceras y\npies", "headers.png", HeaderFooterDialog),
         )
         for index, (label, icon, dialog_class) in enumerate(buttons):
             row, column = divmod(index, 4)
@@ -963,28 +1419,36 @@ class MainWindow(tk.Tk):
         bottom = tk.Frame(container)
         bottom.pack(fill="x", pady=(10, 0))
         bottom.columnconfigure(0, weight=1)
-        bottom.columnconfigure(3, weight=1)
+        bottom.columnconfigure(4, weight=1)
         tk.Button(
             bottom,
             text="Acerca de",
             image=self.images.load("acercade.png"),
             compound="left",
-            underline=0,
             command=lambda: self.open_dialog(AboutDialog),
             padx=12,
             pady=6,
         ).grid(row=0, column=1, padx=5)
         tk.Button(
             bottom,
-            text="Salir",
-            image=self.images.load("Exit.png"),
+            text="Manual",
+            image=self.images.load("manual.png"),
             compound="left",
-            underline=0,
-            command=self.destroy,
+            command=lambda: self.open_dialog(ManualDialog),
             padx=12,
             pady=6,
         ).grid(row=0, column=2, padx=5)
+        tk.Button(
+            bottom,
+            text="Salir",
+            image=self.images.load("Exit.png"),
+            compound="left",
+            command=self.destroy,
+            padx=12,
+            pady=6,
+        ).grid(row=0, column=3, padx=5)
         self.bind("<Alt-a>", lambda event: self.open_dialog(AboutDialog))
+        self.bind("<Alt-m>", lambda event: self.open_dialog(ManualDialog))
         self.bind("<Alt-s>", lambda event: self.destroy())
         apply_theme(self)
         self.update_idletasks()

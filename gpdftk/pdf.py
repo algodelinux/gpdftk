@@ -3,11 +3,18 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 
 class PdfTkError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class PageGeometry:
+    width: float
+    height: float
+    rotation: int = 0
 
 
 ALLOWED_PERMISSIONS = frozenset(
@@ -21,6 +28,13 @@ ALLOWED_PERMISSIONS = frozenset(
         "FillIn",
         "AllFeatures",
     }
+)
+
+METADATA_FIELDS = (
+    ("title", "Title"),
+    ("author", "Author"),
+    ("subject", "Subject"),
+    ("keywords", "Keywords"),
 )
 
 
@@ -70,6 +84,59 @@ def default_destination(source: str, suffix: str) -> str:
     return str(path.with_name(f"{path.stem}{suffix}"))
 
 
+def metadata_info(metadata: Mapping[str, str]) -> str:
+    lines = ["InfoBegin"]
+    for field, key in METADATA_FIELDS:
+        value = str(metadata.get(field, "")).strip()
+        if "\n" in value or "\r" in value:
+            raise ValueError("Los metadatos no pueden contener saltos de línea.")
+        lines.extend((f"InfoKey: {key}", f"InfoValue: {value}"))
+    return "\n".join(lines) + "\n"
+
+
+def metadata_command(source: str, destination: str, info_file: str) -> list[str]:
+    source, destination = _source_and_destination(source, destination)
+    info_file = _required(info_file, "Debe preparar el archivo de metadatos.")
+    return [source, "update_info", info_file, "output", destination]
+
+
+def parse_page_geometries(data: str) -> list[PageGeometry]:
+    dimensions: list[tuple[float, float]] = []
+    rotations: list[int] = []
+    for line in data.splitlines():
+        if line.startswith("PageMediaDimensions:"):
+            parts = line.split(":", 1)[1].split()
+            if len(parts) != 2:
+                raise PdfTkError("PDFtk devolvió unas dimensiones de página no válidas.")
+            try:
+                dimensions.append((float(parts[0]), float(parts[1])))
+            except ValueError as error:
+                raise PdfTkError("PDFtk devolvió unas dimensiones de página no válidas.") from error
+        elif line.startswith(("PageMediaRotation:", "PageMediaRotations:")):
+            try:
+                rotations.append(int(line.split(":", 1)[1].strip()))
+            except ValueError as error:
+                raise PdfTkError("PDFtk devolvió una rotación de página no válida.") from error
+    if not dimensions:
+        raise PdfTkError("No se pudo obtener la geometría de las páginas del documento.")
+    if rotations and len(rotations) != len(dimensions):
+        raise PdfTkError("PDFtk devolvió una geometría de páginas incompleta.")
+    return [
+        PageGeometry(
+            width,
+            height,
+            rotations[index] if rotations else 0,
+        )
+        for index, (width, height) in enumerate(dimensions)
+    ]
+
+
+def numbering_command(source: str, overlay: str, destination: str) -> list[str]:
+    source, destination = _source_and_destination(source, destination)
+    overlay = _required(overlay, "Debe preparar el PDF de numeración.")
+    return [source, "multistamp", overlay, "output", destination]
+
+
 def compress_command(source: str, destination: str) -> list[str]:
     source, destination = _source_and_destination(source, destination)
     return [source, "output", destination, "compress"]
@@ -91,6 +158,22 @@ def merge_command(sources: Sequence[str], destination: str) -> list[str]:
         raise ValueError("Debe seleccionar los archivos PDF que desea unir.")
     destination = _required(destination, "Debe seleccionar el archivo PDF de destino.")
     return [*files, "cat", "output", destination]
+
+
+def shuffle_command(sources: Sequence[str], destination: str) -> list[str]:
+    files = [str(source).strip() for source in sources if str(source).strip()]
+    if len(files) != 2:
+        raise ValueError("Debe seleccionar exactamente dos archivos PDF para intercalar.")
+    destination = _required(destination, "Debe seleccionar el archivo PDF de destino.")
+    return [
+        f"A={files[0]}",
+        f"B={files[1]}",
+        "shuffle",
+        "A",
+        "B",
+        "output",
+        destination,
+    ]
 
 
 def split_command(source: str, directory: str) -> list[str]:
@@ -256,3 +339,23 @@ class PdfTk:
                 except ValueError as error:
                     raise PdfTkError("PDFtk devolvió un número de páginas no válido.") from error
         raise PdfTkError("No se pudo obtener el número de páginas del documento.")
+
+    def page_geometries(self, source: str) -> list[PageGeometry]:
+        source = _required(source, "Debe seleccionar el archivo PDF de origen.")
+        result = self.run([source, "dump_data", "output", "-"])
+        return parse_page_geometries(result.stdout)
+
+    def read_metadata(self, source: str) -> dict[str, str]:
+        source = _required(source, "Debe seleccionar el archivo PDF de origen.")
+        result = self.run([source, "dump_data", "output", "-"])
+        values = {field: "" for field, _ in METADATA_FIELDS}
+        fields = {key: field for field, key in METADATA_FIELDS}
+        current_field: str | None = None
+        for line in result.stdout.splitlines():
+            if line.startswith("InfoKey:"):
+                key = line.split(":", 1)[1].strip()
+                current_field = fields.get(key)
+            elif line.startswith("InfoValue:") and current_field is not None:
+                values[current_field] = line.split(":", 1)[1].lstrip()
+                current_field = None
+        return values

@@ -4,7 +4,7 @@
 
 gpdftk es una interfaz gráfica en español para [PDFtk](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/). Permite realizar operaciones habituales sobre documentos PDF sin escribir comandos en una terminal.
 
-Esta versión está migrada a Python y Tkinter. Conserva la distribución de operaciones, los textos y los iconos de la aplicación Gambas original, creada por Esteban M. Navas Martín, y presenta botones compactos con una paleta de colores moderna.
+Esta versión está migrada a Python y Tkinter. Conserva la distribución de operaciones y los textos de la aplicación Gambas original, creada por Esteban M. Navas Martín, y presenta botones compactos, una paleta de colores moderna y una familia de iconos renovada.
 
 ## 2. Requisitos
 
@@ -12,6 +12,7 @@ Esta versión está migrada a Python y Tkinter. Conserva la distribución de ope
 - Python 3.10 o posterior.
 - Tkinter, proporcionado en Ubuntu por el paquete `python3-tk`.
 - PDFtk, proporcionado habitualmente por `pdftk-java`. En Ubuntu puede ser necesario tener habilitado el componente `universe`.
+- ReportLab y DejaVu Sans, necesarios para numerar páginas y agregar cabeceras o pies. En Ubuntu se instalan con `python3-reportlab` y `fonts-dejavu-core`.
 
 El paquete declara estas dependencias para que APT pueda instalarlas automáticamente.
 
@@ -32,7 +33,7 @@ sudo apt install gpdftk
 Descargue el paquete y, desde el directorio que lo contiene, ejecute:
 
 ```bash
-sudo apt install ./gpdftk_0.0.37+repack-0ubuntu1_all.deb
+sudo apt install ./gpdftk_0.5+repack-0ubuntu1_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
@@ -59,7 +60,9 @@ Abra **gpdftk** desde el menú de aplicaciones o ejecute en una terminal:
 gpdftk
 ```
 
-La ventana principal organiza las operaciones en cuatro columnas y tres filas. En la parte inferior están **Acerca de** y **Salir**.
+La ventana principal organiza las operaciones en una cuadrícula de cuatro columnas y cuatro filas. En la parte inferior están **Acerca de**, **Manual** y **Salir**.
+
+Pulse **Manual** o use **Alt+M** para abrir esta guía dentro de la aplicación. El lector permite desplazarse por los encabezados, listas y ejemplos, y funciona sin conexión tanto desde el código fuente como desde el paquete instalado.
 
 Para realizar una operación:
 
@@ -211,6 +214,77 @@ Cambia la rotación de un intervalo sin alterar el resto del documento.
 
 La operación ajusta la rotación indicada en la estructura del PDF; los visores deben respetarla al mostrar o imprimir las páginas.
 
+### 5.13. Editar metadatos
+
+Permite consultar y modificar el título, el autor, el asunto y las palabras clave del documento mediante `dump_data` y `update_info` de PDFtk.
+
+1. Pulse **Metadatos**.
+2. Seleccione el PDF con el botón de carpeta. La aplicación leerá y mostrará sus metadatos actuales.
+3. Modifique los campos que necesite. Puede dejar un campo vacío para borrar su valor.
+4. Revise el destino y pulse **Guardar**.
+
+- Destino predeterminado: `nombre_metadatos.pdf`.
+- El selector de origen es de solo lectura para garantizar que los campos corresponden al documento seleccionado.
+- Los valores se escriben en una sola línea; no se admiten saltos de línea.
+- Si PDFtk no puede leer el documento, se muestra el error y no se modifica el original.
+
+### 5.14. Intercalar páginas (shuffle)
+
+Alterna las páginas de dos documentos. Es útil para reunir en un solo documento las páginas impares y las pares obtenidas al escanear por separado las dos caras.
+
+1. Pulse **Intercalar páginas**.
+2. Seleccione exactamente dos PDF. El primero será A y el segundo B; para un escaneado habitual, seleccione primero las impares y después las pares.
+3. Revise el destino y pulse **Intercalar**.
+
+El orden resultante es A1, B1, A2, B2, y así sucesivamente. Si un documento tiene más páginas, las sobrantes se añaden al final.
+
+- Destino predeterminado: `primer_archivo_intercalado.pdf`.
+- Si las páginas pares se escanearon en orden inverso, invierta antes ese PDF con **Extraer páginas de un PDF** y la opción de orden inverso.
+- La operación equivalente en terminal es:
+
+```bash
+pdftk A=impares.pdf B=pares.pdf shuffle A B output completo.pdf
+```
+
+### 5.15. Numerar páginas
+
+Superpone un número en cada página mediante una capa generada con ReportLab y aplicada con `multistamp` de PDFtk.
+
+1. Pulse **Numerar páginas**.
+2. Seleccione el PDF. La aplicación leerá el número, las dimensiones y la rotación de sus páginas.
+3. Escriba el formato. Use `{page}` para el número de página y `{total}` para el total del documento; el valor inicial es `Página {page} de {total}`.
+4. Indique el intervalo, la posición horizontal, el pie o la cabecera, el tamaño, el margen y el color `#RRGGBB`.
+5. Revise el destino y pulse **Numerar**.
+
+- Destino predeterminado: `nombre_numerado.pdf`.
+- La numeración corresponde a la posición real de cada página en el documento.
+- Las páginas fuera del intervalo no reciben texto.
+- El tamaño debe estar entre 6 y 72 puntos y el margen no puede ser negativo.
+- Esta primera versión rechaza las páginas rotadas. Puede normalizarlas antes con **Orientación de páginas**.
+- El PDF auxiliar se elimina al terminar, tanto si la operación tiene éxito como si falla.
+
+### 5.16. Agregar cabeceras y pies personalizados
+
+Permite escribir una cabecera, un pie o ambos a la vez. Los textos se generan con ReportLab y se superponen con `multistamp`.
+
+1. Pulse **Cabeceras y pies**.
+2. Seleccione el PDF y escriba los textos que necesite.
+3. Use estos marcadores en cualquiera de los dos campos:
+   - `{page}`: número real de la página.
+   - `{total}`: total de páginas del documento.
+   - `{date}`: fecha actual en formato `DD/MM/YYYY`.
+   - `{filename}`: nombre del archivo de origen, incluida su extensión.
+4. Configure el intervalo, la alineación horizontal, el tamaño, el margen y el color.
+5. Revise el destino y pulse **Aplicar**.
+
+Ejemplo de cabecera: `{filename} — {date}`. Ejemplo de pie: `Página {page} de {total}`.
+
+- Destino predeterminado: `nombre_cabeceras_pies.pdf`.
+- Debe escribir al menos una cabecera o un pie.
+- Las páginas fuera del intervalo no reciben textos.
+- Esta primera versión rechaza las páginas rotadas; puede normalizarlas antes con **Orientación de páginas**.
+- El PDF auxiliar se elimina al terminar, incluso si PDFtk falla.
+
 ## 6. Acerca de
 
 El botón **Acerca de** muestra la versión, el autor original y la información de la migración. Los créditos se desplazan automáticamente. Pulse **Cerrar**, **Intro** o **Escape** para salir del diálogo.
@@ -232,6 +306,14 @@ Instale el módulo gráfico:
 
 ```bash
 sudo apt install python3-tk
+```
+
+### La numeración, las cabeceras o los pies indican que falta ReportLab
+
+Instale ReportLab y la fuente DejaVu:
+
+```bash
+sudo apt install python3-reportlab fonts-dejavu-core
 ```
 
 ### PDFtk devuelve un error
