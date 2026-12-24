@@ -34,10 +34,10 @@ Descargue el paquete correspondiente a su versión de Ubuntu y, desde el directo
 
 ```bash
 # Ubuntu 24.04 Noble
-sudo apt install ./gpdftk_0.5-0ubuntu4~noble_all.deb
+sudo apt install ./gpdftk_0.5.1-0ubuntu1~noble_all.deb
 
 # Ubuntu 22.04 Jammy
-sudo apt install ./gpdftk_0.5-0ubuntu4~jammy_all.deb
+sudo apt install ./gpdftk_0.5.1-0ubuntu1~jammy_all.deb
 ```
 
 APT resolverá las dependencias si están disponibles en los repositorios configurados.
