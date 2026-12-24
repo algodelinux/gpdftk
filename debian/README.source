@@ -1,13 +1,13 @@
 # Empaquetado de gpdftk
 
-El paquete usa debhelper con compatibilidad 13 y formato fuente `3.0 (quilt)`. La versión upstream es `0.5`; los archivos Gambas ya no forman parte del proyecto y no se excluyen archivos del tarball original. Las versiones Debian incluyen el sufijo de serie: `0.5-0ubuntu3~noble` para Noble y `0.5-0ubuntu3~jammy` para Jammy. El tarball original es común: `gpdftk_0.5.orig.tar.gz`.
+El paquete usa debhelper con compatibilidad 13 y formato fuente `3.0 (quilt)`. La versión upstream es `0.5`; los archivos Gambas ya no forman parte del proyecto y no se excluyen archivos del tarball original. Las versiones Debian incluyen el sufijo de serie: `0.5-0ubuntu4~noble` para Noble y `0.5-0ubuntu4~jammy` para Jammy. El tarball original es común: `gpdftk_0.5.orig.tar.gz`.
 
 ## Dependencias de construcción
 
 En Ubuntu 24.04 Noble o Ubuntu 22.04 Jammy:
 
 ```bash
-sudo apt install devscripts debhelper dpkg-dev lintian python3 python3-reportlab fonts-dejavu-core
+sudo apt install devscripts debhelper dpkg-dev lintian python3 python3-tk python3-reportlab fonts-dejavu-core
 ```
 
 Los PNG ya están incluidos y no hace falta renderizarlos para construir. Para editar los recursos, instale `librsvg2-bin` y ejecute `./icons/render.sh`; las instrucciones están en `icons/README.md`. El manual se abre desde el botón **Manual** de la aplicación y se carga desde `docs/` o desde `/usr/share/doc/gpdftk`.
@@ -33,7 +33,7 @@ Hacer la construcción en una copia independiente para no mezclar los artefactos
 ```bash
 cp -a gpdftk gpdftk-jammy
 cd gpdftk-jammy
-sed -i '1s/0\.5-0ubuntu3~noble) noble;/0.5-0ubuntu3~jammy) jammy;/' debian/changelog
+sed -i '1s/0\.5-0ubuntu4~noble) noble;/0.5-0ubuntu4~jammy) jammy;/' debian/changelog
 dpkg-buildpackage -us -uc
 ```
 
@@ -44,19 +44,19 @@ La versión cambia solo en el sufijo de serie y en la distribución del `changel
 ### Noble
 
 ```bash
-dpkg-deb -I ../gpdftk_0.5-0ubuntu3~noble_all.deb
-dpkg-deb -c ../gpdftk_0.5-0ubuntu3~noble_all.deb
-lintian ../gpdftk_0.5-0ubuntu3~noble_all.deb
-sudo apt install ../gpdftk_0.5-0ubuntu3~noble_all.deb
+dpkg-deb -I ../gpdftk_0.5-0ubuntu4~noble_all.deb
+dpkg-deb -c ../gpdftk_0.5-0ubuntu4~noble_all.deb
+lintian ../gpdftk_0.5-0ubuntu4~noble_all.deb
+sudo apt install ../gpdftk_0.5-0ubuntu4~noble_all.deb
 ```
 
 ### Jammy
 
 ```bash
-dpkg-deb -I ../gpdftk_0.5-0ubuntu3~jammy_all.deb
-dpkg-deb -c ../gpdftk_0.5-0ubuntu3~jammy_all.deb
-lintian ../gpdftk_0.5-0ubuntu3~jammy_all.deb
-sudo apt install ../gpdftk_0.5-0ubuntu3~jammy_all.deb
+dpkg-deb -I ../gpdftk_0.5-0ubuntu4~jammy_all.deb
+dpkg-deb -c ../gpdftk_0.5-0ubuntu4~jammy_all.deb
+lintian ../gpdftk_0.5-0ubuntu4~jammy_all.deb
+sudo apt install ../gpdftk_0.5-0ubuntu4~jammy_all.deb
 ```
 
 Para desinstalar:
@@ -73,18 +73,18 @@ Antes de firmar, comprobad que el nombre y el correo de `debian/control` y `debi
 
 ```bash
 dpkg-buildpackage -S -sa -us -uc
-lintian --profile ubuntu ../gpdftk_0.5-0ubuntu3~noble_source.changes
-debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5-0ubuntu3~noble_source.changes
-dput ppa:PROPIETARIO/PPA ../gpdftk_0.5-0ubuntu3~noble_source.changes
+lintian --profile ubuntu ../gpdftk_0.5-0ubuntu4~noble_source.changes
+debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5-0ubuntu4~noble_source.changes
+dput ppa:PROPIETARIO/PPA ../gpdftk_0.5-0ubuntu4~noble_source.changes
 ```
 
 ### Jammy
 
 ```bash
 dpkg-buildpackage -S -sa -us -uc
-lintian --profile ubuntu ../gpdftk_0.5-0ubuntu3~jammy_source.changes
-debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5-0ubuntu3~jammy_source.changes
-dput ppa:PROPIETARIO/PPA ../gpdftk_0.5-0ubuntu3~jammy_source.changes
+lintian --profile ubuntu ../gpdftk_0.5-0ubuntu4~jammy_source.changes
+debsign -k ID_DE_LA_CLAVE ../gpdftk_0.5-0ubuntu4~jammy_source.changes
+dput ppa:PROPIETARIO/PPA ../gpdftk_0.5-0ubuntu4~jammy_source.changes
 ```
 
 Sustituid `ID_DE_LA_CLAVE`, `PROPIETARIO` y `PPA` por los valores correspondientes. El paquete declara `pdftk-java | pdftk`; en Ubuntu puede ser necesario tener habilitado el componente `universe` para instalar `pdftk-java`.

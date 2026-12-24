@@ -2,8 +2,8 @@ Source: gpdftk
 Section: utils
 Priority: optional
 Maintainer: Esteban M. Navas Martín <adminies.valledeljerte@juntaextremadura.net>
-Build-Depends: debhelper-compat (= 13), python3 (>= 3.10), python3-reportlab,
- fonts-dejavu-core
+Build-Depends: debhelper-compat (= 13), python3 (>= 3.10), python3-tk,
+ python3-reportlab, fonts-dejavu-core
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 Homepage: https://github.com/algodelinux/gpdftk

@@ -40,10 +40,10 @@ También puede instalar un paquete descargado. Use el archivo correspondiente a 
 
 ```bash
 # Ubuntu 24.04 Noble
-sudo apt install ./gpdftk_0.5-0ubuntu3~noble_all.deb
+sudo apt install ./gpdftk_0.5-0ubuntu4~noble_all.deb
 
 # Ubuntu 22.04 Jammy
-sudo apt install ./gpdftk_0.5-0ubuntu3~jammy_all.deb
+sudo apt install ./gpdftk_0.5-0ubuntu4~jammy_all.deb
 ```
 
 El paquete instala `/usr/bin/gpdftk`, una entrada en el menú de aplicaciones, el manual de usuario y una página de manual. Declara como dependencias Python 3.10 o posterior, `python3-tk` y `pdftk-java | pdftk`.
